@@ -144,6 +144,9 @@ def lh_detail(it):
     m = re.search(r"모집인원\n합계\n(\d[\d,]*)", t) or re.search(r"합계\n(\d[\d,]*)\n(\d[\d,]*)", t)
     if m:
         it["supply"] = (f"{m.group(1)}호, 모집인원 {m.group(2)}명" if m.lastindex == 2 else f"모집인원 {m.group(1)}명")
+    mv = after(t, "입주예정월") or after(t, "입주예정일") or after(t, "입주시기")
+    if re.search(r"\d", mv):
+        it["movein"] = mv
     area = after(t, "전용면적(㎡)")
     hh = after(t, "총 세대수")
     if area or hh:
@@ -222,11 +225,14 @@ def soco():
             public = "공공" in title.split("]")[0]
             typ = "청년안심(공공)" if public else "청년안심(민간)"
             start, end = parse_range(g("청약신청|청약접수|신청기간|접수기간"), int((posted or str(TODAY))[:4]))
-            res = g("서류심사|당첨자")
+            res = g("서류심사|당첨자 발표|당첨자발표")
+            contract = g("계약체결|세대 확인 및 계약|원본서류 제출 및 계약|입주자 사전점검 및 계약")
+            movein = g("입주지정|입주예정|입주기간|입주 가능|입주가능|입주일|입주시기")
             it = {"id": f"soco-{x['boardId']}", "src": "청년안심주택", "type": typ,
                   "title": re.sub(r"^\[[^\]]+\]\s*", "", title), "posted": posted,
                   "start": start, "end": end,
-                  "steps": [["서류심사 대상자 발표", res]] if res else [],
+                  "steps": [x for x in (["서류심사 대상자 발표", res], ["계약", contract]) if x[1]],
+                  "movein": movein or None,
                   "place": g("주택위치|위치|소재지") or "서울", "supply": g("공급호수|공급세대|모집호수") or "공고문 참조",
                   "rent": g("임대조건|임대료") or "공고문 첨부 참조", "term": "공고문 참조",
                   "elig": ["청년(19~39세 무주택)·신혼부부 대상 청년안심주택", "특별공급·일반공급 세부 자격은 공고문 첨부파일 참조"],
@@ -303,6 +309,57 @@ def applyhome():
     return items
 
 
+# ---------------------------------------------------------------- 지도 좌표 (OpenStreetMap Nominatim, 주소당 한 번만 조회)
+GEO = OUT.parent / "geo.json"
+
+
+def clean_addr(place):
+    a = (place or "").split("(")[0]
+    if not a or "," in a or ("서울" not in a and not re.search(r"[가-힣]+구\s", a)):
+        return None
+    a = re.sub(r"일원|번지|외\s*\d+\s*필지|\s서울[가-힣]+\s*행복주택.*$", " ", a)
+    a = re.sub(r"\s+", " ", a).strip()
+    if not re.search(r"\d", a):  # 구 이름만 있으면 정확한 위치가 아니므로 건너뜀
+        return None
+    if not a.startswith("서울"):
+        a = "서울특별시 " + a
+    return a
+
+
+def geocode(items):
+    try:
+        cache = json.loads(GEO.read_text("utf-8")) if GEO.exists() else {}
+    except Exception:
+        cache = {}
+    asked = 0
+    for it in items:
+        a = clean_addr(it.get("place"))
+        if not a:
+            continue
+        if a not in cache and asked < 40:
+            asked += 1
+            tries = [a, re.sub(r"\s*\d+(-\d+)?\s*$", "", a)]
+            cache[a] = None
+            for q in dict.fromkeys(tries):
+                try:
+                    time.sleep(1.2)
+                    r = requests.get("https://nominatim.openstreetmap.org/search",
+                                     params={"q": q, "format": "json", "limit": 1, "countrycodes": "kr"},
+                                     headers={"User-Agent": "seoul-rental-notices-bot/1.0"}, timeout=20)
+                    js = r.json()
+                    if js:
+                        cache[a] = [round(float(js[0]["lat"]), 6), round(float(js[0]["lon"]), 6), q == a]
+                        break
+                except Exception as e:
+                    print(f"  좌표 실패 {q}: {e}", file=sys.stderr)
+        if cache.get(a):
+            lat, lon, exact = cache[a]
+            it["geo"] = [lat, lon]
+            it["geoApprox"] = not exact
+    GEO.write_text(json.dumps(cache, ensure_ascii=False, indent=0), "utf-8")
+    print(f"좌표: 새로 조회 {asked}건, 지도 표시 {sum(1 for i in items if i.get('geo'))}건")
+
+
 # ---------------------------------------------------------------- 합치기
 def keep(it):
     def d(s):
@@ -340,6 +397,13 @@ def main():
         if it["id"] not in seen and keep(it):
             seen.add(it["id"])
             uniq.append(it)
+    found = {i["id"]: i.get("found") for i in prev_items}
+    for it in uniq:
+        it["found"] = found.get(it["id"]) or (TODAY.isoformat() if prev_items else None)
+    try:
+        geocode(uniq)
+    except Exception as e:
+        print(f"좌표 단계 건너뜀: {e}", file=sys.stderr)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"updated": NOW.strftime("%Y-%m-%dT%H:%M"), "sources": status, "items": uniq},
                               ensure_ascii=False, indent=1), "utf-8")

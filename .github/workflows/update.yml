@@ -31,13 +31,13 @@ jobs:
       - name: 공고 수집
         run: python scraper/collect.py
       - name: 수집 결과 요약
-        run: python -c "import json;d=json.load(open('site/notices.json'));print(json.dumps(d['sources'],ensure_ascii=False));[print('ITEM |',i['src'],'|',i['type'],'|',i['title'],'|',i.get('start'),'~',i.get('end'),'|',i['place'][:40],'|',i['rent'][:40],'|',len(i['elig'])) for i in d['items']]"
+        run: python -c "import json;d=json.load(open('site/notices.json'));print(json.dumps(d["sources"],ensure_ascii=False));print("GEO", sum(1 for i in d["items"] if i.get("geo")), "MOVEIN", [i.get("movein") for i in d["items"] if i.get("movein")][:8]);[print('ITEM |',i['src'],'|',i['type'],'|',i['title'],'|',i.get('start'),'~',i.get('end'),'|',i['place'][:40],'|',i['rent'][:40],'|',len(i['elig'])) for i in d['items']]"
       - name: 바뀐 공고 저장
         if: github.event_name != 'pull_request'
         run: |
           git config user.name "notice-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/notices.json
+          git add site/notices.json site/geo.json
           git diff --cached --quiet || git commit -m "공고 업데이트 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M')"
           git push || echo "push skipped"
       - uses: actions/upload-pages-artifact@v3
