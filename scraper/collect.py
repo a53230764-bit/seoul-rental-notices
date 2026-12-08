@@ -109,6 +109,7 @@ def lh():
             continue
         typ, title, region, posted, deadline, state = td[1], td[2], td[3], td[5], td[6], td[7]
         title = re.sub(r"\s*(\d+일전|NEW)\s*$", "", title).strip()
+        title = re.sub(r"^\[서울지역본부\]\s*", "", title)
         if not LH_TYPES.search(typ) or EXCLUDE.search(title) or "서울" not in region + title:
             continue
         pid, sys_cd, upp, ais = (a.get(f"data-id{i}") for i in range(1, 5))
@@ -137,7 +138,7 @@ def lh():
 def lh_detail(it):
     t = text_of(get(it["url"]).text)
     region = after(t, "모집지역")
-    loc = after(t, "소재지")
+    loc = next((m.group(1).strip() for m in re.finditer(r"소재지\s*:\s*([^\n]+)", t) if "서울" in m.group(1)), "")
     it["place"] = loc or (f"서울 {region}" if region else "서울")
     m = re.search(r"모집인원\n합계\n(\d[\d,]*)", t) or re.search(r"합계\n(\d[\d,]*)\n(\d[\d,]*)", t)
     if m:
@@ -173,6 +174,9 @@ def lh_detail(it):
             elig.append(f"{cur}: {l}" if cur and fresh else l)
             fresh = False
         it["elig"] = elig[:12]
+    if not it["elig"]:
+        it["elig"] = ["대학생·청년·신혼부부·주거급여수급자 등 유형별 자격은 공고문 참조" if it["type"] == "행복주택"
+                      else "세부 자격은 공고문 참조"]
 
 
 # ---------------------------------------------------------------- 청년안심주택
