@@ -1,0 +1,47 @@
+name: 매일 공고 업데이트
+
+on:
+  schedule:
+    - cron: "0 21 * * *"   # 매일 오전 6시 (한국 시간)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["site/**", "scraper/**", ".github/workflows/update.yml"]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 수집 도구 설치
+        run: pip install requests==2.32.3 beautifulsoup4==4.12.3
+      - name: 공고 수집
+        run: python scraper/collect.py
+      - name: 바뀐 공고 저장
+        run: |
+          git config user.name "notice-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/notices.json
+          git diff --cached --quiet || git commit -m "공고 업데이트 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M')"
+          git push || echo "push skipped"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
