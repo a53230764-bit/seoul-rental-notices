@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>서울 임대주택 공고판</title>
+<meta name="claude:search" content="서울 지역 공공임대와 공공지원 민간임대 모집공고를 한곳에 모아 접수 마감일 순으로 보여주는 개인용 공고판입니다. 행복주택, 매입임대, 청년안심주택 공고를 유형과 청년·신혼부부 대상으로 걸러 보고, 공고를 누르면 접수 일정, 임대 조건, 위치, 신청 자격과 원문 링크를 확인합니다. 지하철 노선도처럼 진한 초록 바탕에 큰 D-day 숫자가 걸린 목록 형태입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 실용적인 생활 도구, 차분하고 빠르게 읽히는 안내판
+   IDEA: 역 승강장의 출발 안내판. 공고 하나가 한 줄, 남은 날짜가 '출발 시각'처럼 크게 걸린다
+   PICTURE: 첫 화면 자체가 마감 임박 순 공고 목록. 큰 D-day 숫자가 왼쪽에 매달린 리스트
+   COLOUR and TYPE: 진한 초록 #00463c 바탕 머리띠, 라임 화이트, 마감 임박은 코랄 #ff6f59 / Inter Tight 숫자 + Noto Sans KR
+   LAYOUT: 상단 초록 띠(제목, 요약 숫자, 필터) → 공고 목록 → 상세 시트 → 확인처 바로가기 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1613);--ink:light-dark(#14201c,#e8f1ec);--mute:light-dark(#5b6b65,#9db2a9);--line:light-dark(#e3ebe7,#1f302a);--card:light-dark(#ffffff,#111f1b);--g:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--chip:light-dark(#f1f6f3,#16261f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.num{font-family:"Inter Tight","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--g);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px) 18px}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance;font-weight:700}
+.upd{color:var(--lime);font-size:14px;margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:clamp(26px,6vw,36px);line-height:1.1}
+.stat span{font-size:13px;color:var(--lime)}
+.stat.hot b{color:var(--coral)}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters .row{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.chipbtn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-size:15px;cursor:pointer}
+.chipbtn[aria-pressed=true]{background:var(--lime);color:var(--g);border-color:var(--lime);font-weight:700}
+.chipbtn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+#q{width:100%;min-height:44px;border-radius:10px;border:0;padding:0 14px;font:inherit;font-size:16px;margin-top:4px;background:#fff;color:#14201c}
+main{padding:8px max(5vw,16px) 40px}
+.sec{font-size:15px;color:var(--mute);margin:22px 0 6px;font-weight:500}
+.list{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:12px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.dd{text-align:right;line-height:1}
+.dd b{display:block;font-size:30px;font-weight:700;color:var(--g)}
+:root[data-theme=dark] .dd b{color:#9fe0c4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dd b{color:#9fe0c4}}
+.dd small{font-size:13px;color:var(--mute)}
+.dd.hot b{color:var(--coral)!important}
+.dd.wait b{color:var(--mute)!important;font-size:22px}
+.body{cursor:pointer;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit}
+.body h3{font-size:17px;line-height:1.35;margin:0 0 4px;font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px;color:var(--mute)}
+.tag{background:var(--chip);border-radius:6px;padding:1px 7px;color:var(--ink)}
+.tag.src{background:var(--g);color:#fff}
+.star{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute);cursor:pointer;border-radius:50%}
+.star[aria-pressed=true]{color:#f2b400}
+.empty{padding:30px 0;color:var(--mute)}
+details.closed summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mute)}
+.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
+.links a{display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;background:var(--card)}
+.links a b{display:block}.links a span{font-size:13px;color:var(--mute)}
+footer{color:var(--mute);font-size:13px;padding:0 max(5vw,16px) 40px}
+/* 상세 시트 */
+#sheet{position:fixed;inset:0;display:none;z-index:10}
+#sheet.on{display:block}
+#shade{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+#panel{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-radius:18px 18px 0 0;padding:18px max(4vw,16px) 32px;max-width:760px;margin:0 auto;animation:up .22s ease-out}
+@media(min-width:900px){#panel{top:5vh;bottom:auto;border-radius:18px;max-height:90vh}}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#panel{animation:none}}
+#close{float:right;width:44px;height:44px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);font-size:20px;cursor:pointer}
+#panel h2{font-size:clamp(22px,4.5vw,28px);line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;margin:14px 0;font-size:15px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.tl{list-style:none;padding:0;margin:8px 0 16px;border-left:3px solid var(--g);padding-left:14px}
+.tl li{margin:6px 0;font-size:15px}.tl li b{display:inline-block;min-width:7.5em;font-weight:500;color:var(--mute)}
+.tl li.now{color:var(--coral);font-weight:700}
+h4{margin:18px 0 6px;font-size:16px}
+.elig{margin:0;padding-left:18px;font-size:15px}.elig li{margin:4px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--g);color:#fff;text-decoration:none;font-weight:700}
+.btn.alt{background:var(--chip);color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:600px){.stats{gap:6px}.item{grid-template-columns:62px minmax(0,1fr) 44px;gap:10px}.dd b{font-size:24px}.kv{grid-template-columns:6em minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>서울 임대주택 공고판</h1>
+  <p class="upd" id="upd">불러오는 중</p>
+  <div class="stats" id="stats"></div>
+  <div class="filters">
+    <div class="row" id="fStatus"></div>
+    <div class="row" id="fType"></div>
+    <div class="row" id="fWho"></div>
+    <input id="q" type="search" placeholder="단지명, 지역구, 역 이름으로 찾기" aria-label="공고 검색">
+  </div>
+</div></header>
+
+<main><div class="wrap">
+  <div id="out"></div>
+  <h2 class="sec" style="margin-top:36px">공고 확인처 바로가기</h2>
+  <div class="links">
+    <a href="https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancList.do?mi=1026" target="_blank" rel="noopener"><b>LH청약플러스</b><span>행복주택, 매입임대 · 주 2~3회</span></a>
+    <a href="https://www.i-sh.co.kr/main/lay2/program/S1T294C297/www/brd/m_247/list.do" target="_blank" rel="noopener"><b>SH공사 공고</b><span>행복주택, 매입임대, 청년안심 공공 · 주 2~3회</span></a>
+    <a href="https://soco.seoul.go.kr/youth/bbs/BMSR00015/list.do?menuNo=400008" target="_blank" rel="noopener"><b>청년안심주택</b><span>공공·민간 모집공고 · 매일</span></a>
+    <a href="https://www.myhome.go.kr/hws/portal/sch/selectRsdtRcritNtcView.do" target="_blank" rel="noopener"><b>마이홈포털</b><span>통합 보조 검색</span></a>
+    <a href="https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancListView.do" target="_blank" rel="noopener"><b>청약홈</b><span>공공지원 민간임대 · 매일</span></a>
+  </div>
+</div></main>
+<footer><div class="wrap">각 기관 공고 목록과 상세 페이지에서 모은 정보입니다. 수집 시점 차이로 실제와 다를 수 있으니 신청 전 반드시 공고문 원문을 확인하세요. 임대료·보증금이 공고문(PDF)에만 있는 공고는 원문 링크로 안내합니다.</div></footer>
+
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sTitle"><div id="shade"></div><div id="panel"></div></div>
+
+<script>
+(async()=>{
+let D;
+try{D=await (await fetch('notices.json',{cache:'no-store'})).json()}catch(e){document.getElementById('out').innerHTML='<p class="empty">공고 데이터를 불러오지 못했어요. 잠시 후 새로고침해 주세요.</p>';return}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{if(!s)return null;const m=s.match(/(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/);return m?new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0)):null};
+const day=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const now=new Date(),today=day(now);
+const fmt=d=>d?`${d.getMonth()+1}.${d.getDate()}`:'';
+const fmtT=(d,s)=>d?`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}${/T/.test(s)&&!/T00:00|T23:59/.test(s)?' '+s.slice(11,16):''}`:'';
+const store={get(k,v){try{return JSON.parse(localStorage.getItem(k))??v}catch(e){return v}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let fav=new Set(store.get('rent-fav',[]));
+const st=store.get('rent-filter',{status:'열림',type:'전체',who:'전체'});
+function status(it){const s=pd(it.start),e=pd(it.end);
+  if(!e)return{k:'공고중',sort:2e13,label:'공고문',small:'일정 확인'};
+  if(now>e)return{k:'마감',sort:9e13-e,label:'마감',small:fmt(e)};
+  const dd=Math.round((day(e)-today)/864e5);
+  if(s&&now<s){const ds=Math.round((day(s)-today)/864e5);return{k:'예정',sort:e.getTime(),label:'D-'+ds,small:'접수 시작',dd:ds,wait:true}}
+  return{k:'접수중',sort:e.getTime(),label:dd===0?'오늘':'D-'+dd,small:dd===0?'마감':'마감까지',dd,hot:dd<=2}}
+const types=['전체','행복주택','매입임대','청년안심(공공)','청년안심(민간)','공공지원 민간임대','기타'];
+const whos=['전체','청년','신혼부부'];
+const stats=['열림','접수중','예정','관심','전체'];
+function chips(id,arr,key){document.getElementById(id).innerHTML=arr.map(v=>`<button class="chipbtn" data-k="${key}" data-v="${esc(v)}" aria-pressed="${st[key]===v}">${esc(v==='열림'?'진행 중 전체':v==='관심'?'★ 관심':v)}</button>`).join('')}
+function render(){
+  chips('fStatus',stats,'status');chips('fType',types,'type');chips('fWho',whos,'who');
+  const q=document.getElementById('q').value.trim();
+  const rows=D.items.map(it=>({it,s:status(it)}));
+  const open=rows.filter(r=>r.s.k!=='마감');
+  document.getElementById('stats').innerHTML=[
+    ['접수중',open.filter(r=>r.s.k==='접수중').length,''],
+    ['3일 안에 마감',open.filter(r=>r.s.k==='접수중'&&r.s.dd<=2).length,'hot'],
+    ['접수 예정',open.filter(r=>r.s.k==='예정').length,'']].map(([l,n,c])=>`<div class="stat ${c}"><b class="num">${n}</b><span>${l}</span></div>`).join('');
+  const f=rows.filter(({it,s})=>{
+    if(st.type!=='전체'&&(st.type==='기타'?types.includes(it.type):it.type!==st.type))return false;
+    if(st.who!=='전체'&&!it.who.includes(st.who))return false;
+    if(q&&!(it.title+it.place+it.src+it.type).includes(q))return false;
+    if(st.status==='관심')return fav.has(it.id);
+    if(st.status==='전체')return true;
+    if(st.status==='열림')return s.k!=='마감';
+    return s.k===st.status});
+  const live=f.filter(r=>r.s.k!=='마감').sort((a,b)=>a.s.sort-b.s.sort);
+  const dead=f.filter(r=>r.s.k==='마감').sort((a,b)=>a.s.sort-b.s.sort);
+  const li=({it,s})=>`<li class="item"><div class="dd ${s.hot?'hot':''} ${s.wait||s.k==='공고중'||s.k==='마감'?'wait':''}"><b class="num">${esc(s.label)}</b><small>${esc(s.small)}</small></div>
+    <button class="body" data-id="${esc(it.id)}"><h3>${esc(it.title)}</h3><div class="meta"><span class="tag src">${esc(it.src)}</span><span class="tag">${esc(it.type)}</span>${it.who.map(w=>`<span class="tag">${esc(w)}</span>`).join('')}<span>${esc(it.place.split('(')[0])}</span>${it.end?`<span class="num">· 접수 ${esc(fmt(pd(it.start))||'')}${it.start?'~':'~'}${esc(fmt(pd(it.end)))}</span>`:''}</div></button>
+    <button class="star" data-fav="${esc(it.id)}" aria-pressed="${fav.has(it.id)}" aria-label="관심 공고">${fav.has(it.id)?'★':'☆'}</button></li>`;
+  let h='';
+  if(live.length)h+=`<h2 class="sec">마감 임박 순 · ${live.length}건</h2><ul class="list">${live.map(li).join('')}</ul>`;
+  if(dead.length)h+=(st.status==='전체'?`<h2 class="sec">마감된 공고 · ${dead.length}건</h2><ul class="list">${dead.map(li).join('')}</ul>`:`<details class="closed"><summary>최근 마감된 공고 ${dead.length}건 보기</summary><ul class="list">${dead.map(li).join('')}</ul></details>`);
+  if(!live.length&&!dead.length)h=`<p class="empty">조건에 맞는 공고가 없어요. 필터를 바꿔 보세요.</p>`;
+  document.getElementById('out').innerHTML=h;
+  store.set('rent-filter',st);
+}
+function open(id){const it=D.items.find(x=>x.id===id);if(!it)return;const s=status(it);
+  const tl=[['모집 공고',it.posted,''],['청약 접수',it.start||it.end?`${it.start?fmtT(pd(it.start),it.start):'공고문 확인'} ~ ${fmtT(pd(it.end),it.end)}`:'공고문 확인',s.k==='접수중'?'now':''],...it.steps.map(x=>[x[0],x[1],''])];
+  document.getElementById('panel').innerHTML=`<button id="close" aria-label="닫기">✕</button>
+  <div class="meta"><span class="tag src">${esc(it.src)}</span><span class="tag">${esc(it.type)}</span>${it.who.map(w=>`<span class="tag">${esc(w)}</span>`).join('')}<span class="tag">${esc(s.k)}${s.k==='접수중'||s.k==='예정'?' · '+esc(s.label):''}</span></div>
+  <h2 id="sTitle">${esc(it.title)}</h2>
+  <h4>일정</h4><ul class="tl">${tl.map(([a,b,c])=>`<li class="${c}"><b>${esc(a)}</b><span class="num">${esc(b)}</span></li>`).join('')}</ul>
+  <dl class="kv"><dt>위치</dt><dd>${esc(it.place)}</dd><dt>공급 규모</dt><dd>${esc(it.supply)}</dd><dt>임대료·보증금</dt><dd>${esc(it.rent)}</dd><dt>임대 기간</dt><dd>${esc(it.term)}</dd><dt>신청처</dt><dd>${esc(it.apply)}</dd><dt>문의</dt><dd class="num">${esc(it.contact)}</dd></dl>
+  <h4>신청 자격</h4><ul class="elig">${it.elig.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
+  <div class="btns"><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">공고 원문 보기</a><button class="btn alt" data-fav="${esc(it.id)}">${fav.has(it.id)?'★ 관심 해제':'☆ 관심 공고로'}</button></div>
+  <p class="note">요약 정보입니다. 신청 전 공고문 원문으로 자격과 금액을 꼭 확인하세요.</p>`;
+  document.getElementById('sheet').classList.add('on');document.getElementById('close').focus()}
+function close(){document.getElementById('sheet').classList.remove('on')}
+document.addEventListener('click',e=>{const b=e.target.closest('button,#shade');if(!b)return;
+  if(b.id==='shade'||b.id==='close')return close();
+  if(b.dataset.k){st[b.dataset.k]=b.dataset.v;render();return}
+  if(b.dataset.fav){const id=b.dataset.fav;fav.has(id)?fav.delete(id):fav.add(id);store.set('rent-fav',[...fav]);render();if(document.getElementById('sheet').classList.contains('on'))open(id);return}
+  if(b.dataset.id)open(b.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.getElementById('q').addEventListener('input',render);
+const u=pd(D.updated);document.getElementById('upd').textContent=`마지막 업데이트 ${u.getMonth()+1}월 ${u.getDate()}일 ${String(u.getHours()).padStart(2,'0')}:${String(u.getMinutes()).padStart(2,'0')} · LH · SH · 청년안심주택 · 청약홈에서 매일 아침 자동 수집`;
+const bad=Object.entries(D.sources||{}).filter(([k,v])=>!v.ok).map(([k])=>k);
+if(bad.length)document.getElementById('upd').textContent+=` · ${bad.join(', ')}은 이번에 못 읽어 이전 정보 표시`;
+render();
+})();
+</script>
+</body>
+</html>
