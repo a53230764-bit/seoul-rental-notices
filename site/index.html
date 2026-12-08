@@ -67,7 +67,10 @@ h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:bala
 .leaflet-popup-content b{display:block;margin-bottom:2px}
 .leaflet-popup-content button{margin-top:6px;min-height:36px;border:0;border-radius:8px;background:var(--g);color:#fff;padding:0 12px;font:inherit;cursor:pointer}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
-.filters .row{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.filters .frow{display:grid;grid-template-columns:4.6em minmax(0,1fr);align-items:center;gap:8px;width:100%}
+.flab{font-size:13px;color:var(--lime);font-weight:700}
+.filters .row{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:600px){.filters .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.filters .row::-webkit-scrollbar{display:none}.filters .chipbtn{flex:none;min-height:38px;padding:0 12px;font-size:14px}}
 .chipbtn{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:inherit;font-size:15px;cursor:pointer}
 .chipbtn[aria-pressed=true]{background:var(--lime);color:var(--g);border-color:var(--lime);font-weight:700}
 .chipbtn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
@@ -88,6 +91,10 @@ main{padding:8px max(5vw,16px) 40px}
 .meta{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px;color:var(--mute)}
 .tag{background:var(--chip);border-radius:6px;padding:1px 7px;color:var(--ink)}
 .tag.src{background:var(--g);color:#fff}
+.tag.ty{background:light-dark(#e3f1ea,#1d3a30);color:light-dark(#0b4a3b,#bfe9d6);font-weight:700}
+.tag.who{background:light-dark(#fff0dc,#3a2c17);color:light-dark(#8a4b00,#f3cf9c)}
+.meta .ln{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;width:100%}
+.meta .lb{color:var(--mute);font-size:12px}
 .star{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute);cursor:pointer;border-radius:50%}
 .star[aria-pressed=true]{color:#f2b400}
 .empty{padding:30px 0;color:var(--mute)}
@@ -126,9 +133,9 @@ h4{margin:18px 0 6px;font-size:16px}
   <p class="upd" id="upd">불러오는 중</p>
   <div class="stats" id="stats"></div>
   <div class="filters">
-    <div class="row" id="fStatus"></div>
-    <div class="row" id="fType"></div>
-    <div class="row" id="fWho"></div>
+    <div class="frow"><span class="flab">진행 상태</span><div class="row" id="fStatus"></div></div>
+    <div class="frow"><span class="flab">주택 유형</span><div class="row" id="fType"></div></div>
+    <div class="frow"><span class="flab">신청 대상</span><div class="row" id="fWho"></div></div>
     <input id="q" type="search" placeholder="단지명, 지역구, 역 이름으로 찾기" aria-label="공고 검색">
   </div>
 </div></header>
@@ -172,7 +179,7 @@ function status(it){const s=pd(it.start),e=pd(it.end);
   if(s&&now<s){const ds=Math.round((day(s)-today)/864e5);return{k:'예정',sort:e.getTime(),label:'D-'+ds,small:'접수 시작',dd:ds,wait:true}}
   return{k:'접수중',sort:e.getTime(),label:dd===0?'오늘':'D-'+dd,small:dd===0?'마감':'마감까지',dd,hot:dd<=2}}
 const types=['전체','행복주택','매입임대','청년안심(공공)','청년안심(민간)','공공지원 민간임대','기타'];
-const whos=['전체','청년','신혼부부'];
+const whos=['전체','청년','신혼부부','일반'];
 const stats=['열림','새 공고','접수중','예정','관심','전체'];
 let seen=new Set(store.get('rent-seen',null)||[]);
 if(store.get('rent-seen',null)===null){D.items.forEach(i=>seen.add(i.id));store.set('rent-seen',[...seen]);var firstVisit=true}
@@ -202,7 +209,7 @@ function render(){
   const live=f.filter(r=>r.s.k!=='마감').sort((a,b)=>a.s.sort-b.s.sort);
   const dead=f.filter(r=>r.s.k==='마감').sort((a,b)=>a.s.sort-b.s.sort);
   const li=({it,s})=>`<li class="item"><div class="dd ${s.hot?'hot':''} ${s.wait||s.k==='공고중'||s.k==='마감'?'wait':''}"><b class="num">${esc(s.label)}</b><small>${esc(s.small)}</small></div>
-    <button class="body" data-id="${esc(it.id)}"><h3>${isNew(it)?'<span class="nb">NEW</span>':''}${esc(it.title)}</h3><div class="meta"><span class="tag src">${esc(it.src)}</span><span class="tag">${esc(it.type)}</span>${it.who.map(w=>`<span class="tag">${esc(w)}</span>`).join('')}<span>${esc(it.place.split('(')[0])}</span>${it.end?`<span class="num">· 접수 ${esc(fmt(pd(it.start))||'')}${it.start?'~':'~'}${esc(fmt(pd(it.end)))}</span>`:''}</div></button>
+    <button class="body" data-id="${esc(it.id)}"><h3>${isNew(it)?'<span class="nb">NEW</span>':''}${esc(it.title)}</h3><div class="meta"><div class="ln"><span class="tag ty">${esc(it.type)}</span><span class="tag who">${esc(it.who.join('·'))} 대상</span></div><div class="ln"><span>${esc(it.src)} 공고</span><span>· ${esc(it.place.split('(')[0])}</span>${it.end?`<span class="num">· 접수 ${esc(fmt(pd(it.start))||'')}~${esc(fmt(pd(it.end)))}</span>`:''}</div></div></button>
     <button class="star" data-fav="${esc(it.id)}" aria-pressed="${fav.has(it.id)}" aria-label="관심 공고">${fav.has(it.id)?'★':'☆'}</button></li>`;
   let h='';
   if(live.length)h+=`<h2 class="sec">마감 임박 순 · ${live.length}건</h2><ul class="list">${live.map(li).join('')}</ul>`;
@@ -271,10 +278,10 @@ function drawMap(){
 function open(id){const it=D.items.find(x=>x.id===id);if(!it)return;const s=status(it);markSeen([id]);render();
   const tl=[['모집 공고',it.posted,''],['청약 접수',it.start||it.end?`${it.start?fmtT(pd(it.start),it.start):'공고문 확인'} ~ ${fmtT(pd(it.end),it.end)}`:'공고문 확인',s.k==='접수중'?'now':''],...it.steps.map(x=>[x[0],x[1],''])];
   document.getElementById('panel').innerHTML=`<button id="close" aria-label="닫기">✕</button>
-  <div class="meta"><span class="tag src">${esc(it.src)}</span><span class="tag">${esc(it.type)}</span>${it.who.map(w=>`<span class="tag">${esc(w)}</span>`).join('')}<span class="tag">${esc(s.k)}${s.k==='접수중'||s.k==='예정'?' · '+esc(s.label):''}</span></div>
+  <div class="meta"><span class="tag ty">${esc(it.type)}</span><span class="tag who">${esc(it.who.join('·'))} 대상</span><span class="tag">${esc(s.k)}${s.k==='접수중'||s.k==='예정'?' · '+esc(s.label):''}</span></div>
   <h2 id="sTitle">${esc(it.title)}</h2>
   <h4>일정</h4><ul class="tl">${tl.map(([a,b,c])=>`<li class="${c}"><b>${esc(a)}</b><span class="num">${esc(b)}</span></li>`).join('')}</ul>
-  <dl class="kv"><dt>위치</dt><dd>${esc(it.place)}${addr(it)?`<br><a href="https://map.kakao.com/link/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">카카오맵</a> · <a href="https://map.naver.com/p/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">네이버지도</a>`:''}</dd><dt>공급 규모</dt><dd>${esc(it.supply)}</dd><dt>임대료·보증금</dt><dd>${esc(it.rent)}</dd><dt>입주 시기</dt><dd>${esc(mv(it.movein))}</dd><dt>임대 기간</dt><dd>${esc(it.term)}</dd><dt>신청처</dt><dd>${esc(it.apply)}</dd><dt>문의</dt><dd class="num">${esc(it.contact)}</dd></dl>
+  <dl class="kv"><dt>주택 유형</dt><dd>${esc(it.type)}</dd><dt>신청 대상</dt><dd>${esc(it.who.join(', '))}</dd><dt>공급 기관</dt><dd>${esc(it.src)}</dd><dt>위치</dt><dd>${esc(it.place)}${addr(it)?`<br><a href="https://map.kakao.com/link/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">카카오맵</a> · <a href="https://map.naver.com/p/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">네이버지도</a>`:''}</dd><dt>공급 규모</dt><dd>${esc(it.supply)}</dd><dt>임대료·보증금</dt><dd>${esc(it.rent)}</dd><dt>입주 시기</dt><dd>${esc(mv(it.movein))}</dd><dt>임대 기간</dt><dd>${esc(it.term)}</dd><dt>신청처</dt><dd>${esc(it.apply)}</dd><dt>문의</dt><dd class="num">${esc(it.contact)}</dd></dl>
   <h4>신청 자격</h4><ul class="elig">${it.elig.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
   <div class="btns"><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">공고 원문 보기</a>${it.end||it.steps.length?`<button class="btn alt" data-ics="${esc(it.id)}">내 캘린더에 추가</button>`:''}<button class="btn alt" data-fav="${esc(it.id)}">${fav.has(it.id)?'★ 관심 해제':'☆ 관심 공고로'}</button></div>
   <p class="note">요약 정보입니다. 신청 전 공고문 원문으로 자격과 금액을 꼭 확인하세요.</p>`;
