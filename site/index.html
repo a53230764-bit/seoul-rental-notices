@@ -95,6 +95,8 @@ main{padding:8px max(5vw,16px) 40px}
 .tag.who{background:light-dark(#fff0dc,#3a2c17);color:light-dark(#8a4b00,#f3cf9c)}
 .meta .ln{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;width:100%}
 .meta .lb{color:var(--mute);font-size:12px}
+.info{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:4px;font-size:14px;color:var(--ink)}
+.info b{display:inline-block;min-width:5.2em;font-weight:500;color:var(--mute);font-size:13px}
 .star{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute);cursor:pointer;border-radius:50%}
 .star[aria-pressed=true]{color:#f2b400}
 .empty{padding:30px 0;color:var(--mute)}
@@ -209,7 +211,7 @@ function render(){
   const live=f.filter(r=>r.s.k!=='마감').sort((a,b)=>a.s.sort-b.s.sort);
   const dead=f.filter(r=>r.s.k==='마감').sort((a,b)=>a.s.sort-b.s.sort);
   const li=({it,s})=>`<li class="item"><div class="dd ${s.hot?'hot':''} ${s.wait||s.k==='공고중'||s.k==='마감'?'wait':''}"><b class="num">${esc(s.label)}</b><small>${esc(s.small)}</small></div>
-    <button class="body" data-id="${esc(it.id)}"><h3>${isNew(it)?'<span class="nb">NEW</span>':''}${esc(it.title)}</h3><div class="meta"><div class="ln"><span class="tag ty">${esc(it.type)}</span><span class="tag who">${esc(it.who.join('·'))} 대상</span></div><div class="ln"><span>${esc(it.src)} 공고</span><span>· ${esc(it.place.split('(')[0])}</span>${it.end?`<span class="num">· 접수 ${esc(fmt(pd(it.start))||'')}~${esc(fmt(pd(it.end)))}</span>`:''}</div></div></button>
+    <button class="body" data-id="${esc(it.id)}"><h3>${isNew(it)?'<span class="nb">NEW</span>':''}${esc(it.title)}</h3><div class="meta"><div class="ln"><span class="tag ty">${esc(it.type)}</span><span class="tag who">${esc(it.who.join('·'))} 대상</span></div><div class="info"><span><b>공급 기관</b>${esc(it.src)}</span><span><b>위치</b>${esc(it.place.split('(')[0])}</span>${it.end?`<span class="num"><b>접수</b>${esc(fmt(pd(it.start))||'')}~${esc(fmt(pd(it.end)))}</span>`:'<span><b>접수</b>공고문 확인</span>'}</div></div></button>
     <button class="star" data-fav="${esc(it.id)}" aria-pressed="${fav.has(it.id)}" aria-label="관심 공고">${fav.has(it.id)?'★':'☆'}</button></li>`;
   let h='';
   if(live.length)h+=`<h2 class="sec">마감 임박 순 · ${live.length}건</h2><ul class="list">${live.map(li).join('')}</ul>`;
