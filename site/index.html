@@ -95,6 +95,19 @@ main{padding:8px max(5vw,16px) 40px}
 .tag.who{background:light-dark(#fff0dc,#3a2c17);color:light-dark(#8a4b00,#f3cf9c)}
 .meta .ln{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;width:100%}
 .meta .lb{color:var(--mute);font-size:12px}
+.ck{background:light-dark(#f1f9e4,#17271c);border:2px solid light-dark(#b9dc8a,#3d6b45);border-radius:14px;padding:12px 14px;margin:12px 0 6px}
+.ck h4{margin:0 0 4px;font-size:17px}.ck .sub{font-size:13px;color:var(--mute);margin:0 0 6px}
+.ck ol{list-style:none;margin:0;padding:0}
+.ck li{border-top:1px solid light-dark(#d7ebbd,#2b4632);padding:10px 0}
+.ck .q{display:flex;gap:10px;align-items:flex-start}
+.ck .tick{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--g);background:var(--bg);color:var(--g);font-size:18px;line-height:1;cursor:pointer}
+.ck .tick[aria-pressed=true]{background:var(--g);color:#fff}
+.ck .qt{font-weight:700;font-size:15px}
+.ck .found{margin:4px 0 0;padding-left:0;font-size:14px}
+.ck .found p{margin:2px 0;padding:4px 8px;background:var(--bg);border-radius:6px}
+.ck .none{font-size:13px;color:var(--coral);margin-top:3px}
+.ck input{width:100%;min-height:40px;margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.ckb{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:0 6px;background:light-dark(#e6f5c8,#2b4632);color:light-dark(#2d5a12,#d4f0b0)}
 .info{display:flex;flex-direction:column;gap:2px;width:100%;margin-top:4px;font-size:14px;color:var(--ink)}
 .info b{display:inline-block;min-width:5.2em;font-weight:500;color:var(--mute);font-size:13px}
 .star{width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--mute);cursor:pointer;border-radius:50%}
@@ -211,7 +224,7 @@ function render(){
   const live=f.filter(r=>r.s.k!=='마감').sort((a,b)=>a.s.sort-b.s.sort);
   const dead=f.filter(r=>r.s.k==='마감').sort((a,b)=>a.s.sort-b.s.sort);
   const li=({it,s})=>`<li class="item"><div class="dd ${s.hot?'hot':''} ${s.wait||s.k==='공고중'||s.k==='마감'?'wait':''}"><b class="num">${esc(s.label)}</b><small>${esc(s.small)}</small></div>
-    <button class="body" data-id="${esc(it.id)}"><h3>${isNew(it)?'<span class="nb">NEW</span>':''}${esc(it.title)}</h3><div class="meta"><div class="ln"><span class="tag ty">${esc(it.type)}</span><span class="tag who">${esc(it.who.join('·'))} 대상</span></div><div class="info"><span><b>공급 기관</b>${esc(it.src)}</span><span><b>위치</b>${esc(it.place.split('(')[0])}</span>${it.end?`<span class="num"><b>접수</b>${esc(fmt(pd(it.start))||'')}~${esc(fmt(pd(it.end)))}</span>`:'<span><b>접수</b>공고문 확인</span>'}</div></div></button>
+    <button class="body" data-id="${esc(it.id)}"><h3>${isNew(it)?'<span class="nb">NEW</span>':''}${esc(it.title)}</h3><div class="meta"><div class="ln"><span class="tag ty">${esc(it.type)}</span><span class="tag who">${esc(it.who.join('·'))} 대상</span></div><div class="info"><span><b>공급 기관</b>${esc(it.src)}${ckCount(it.id)?` <span class="ckb">확인 ${ckCount(it.id)}/${CK.length}</span>`:''}</span><span><b>위치</b>${esc(it.place.split('(')[0])}</span>${it.end?`<span class="num"><b>접수</b>${esc(fmt(pd(it.start))||'')}~${esc(fmt(pd(it.end)))}</span>`:'<span><b>접수</b>공고문 확인</span>'}</div></div></button>
     <button class="star" data-fav="${esc(it.id)}" aria-pressed="${fav.has(it.id)}" aria-label="관심 공고">${fav.has(it.id)?'★':'☆'}</button></li>`;
   let h='';
   if(live.length)h+=`<h2 class="sec">마감 임박 순 · ${live.length}건</h2><ul class="list">${live.map(li).join('')}</ul>`;
@@ -282,6 +295,7 @@ function open(id){const it=D.items.find(x=>x.id===id);if(!it)return;const s=stat
   document.getElementById('panel').innerHTML=`<button id="close" aria-label="닫기">✕</button>
   <div class="meta"><span class="tag ty">${esc(it.type)}</span><span class="tag who">${esc(it.who.join('·'))} 대상</span><span class="tag">${esc(s.k)}${s.k==='접수중'||s.k==='예정'?' · '+esc(s.label):''}</span></div>
   <h2 id="sTitle">${esc(it.title)}</h2>
+  ${ckHtml(it)}
   <h4>일정</h4><ul class="tl">${tl.map(([a,b,c])=>`<li class="${c}"><b>${esc(a)}</b><span class="num">${esc(b)}</span></li>`).join('')}</ul>
   <dl class="kv"><dt>주택 유형</dt><dd>${esc(it.type)}</dd><dt>신청 대상</dt><dd>${esc(it.who.join(', '))}</dd><dt>공급 기관</dt><dd>${esc(it.src)}</dd><dt>위치</dt><dd>${esc(it.place)}${addr(it)?`<br><a href="https://map.kakao.com/link/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">카카오맵</a> · <a href="https://map.naver.com/p/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">네이버지도</a>`:''}</dd><dt>공급 규모</dt><dd>${esc(it.supply)}</dd><dt>임대료·보증금</dt><dd>${esc(it.rent)}</dd><dt>입주 시기</dt><dd>${esc(mv(it.movein))}</dd><dt>임대 기간</dt><dd>${esc(it.term)}</dd><dt>신청처</dt><dd>${esc(it.apply)}</dd><dt>문의</dt><dd class="num">${esc(it.contact)}</dd></dl>
   <h4>신청 자격</h4><ul class="elig">${it.elig.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
@@ -289,6 +303,20 @@ function open(id){const it=D.items.find(x=>x.id===id);if(!it)return;const s=stat
   <p class="note">요약 정보입니다. 신청 전 공고문 원문으로 자격과 금액을 꼭 확인하세요.</p>`;
   document.getElementById('sheet').classList.add('on');document.getElementById('close').focus()}
 function mv(t){if(!t)return'공고문 참조';const m=t.match(/^(\d{4})\.(\d{1,2})$/);if(m&&new Date(+m[1],+m[2]-1)<today)return`기존 단지 (${t} 첫 입주), 입주일은 공고문 참조`;return t.replace(/[‘’']/g,"'")}
+// ---- 청년형 확인 리스트
+const CK=[
+ ['청년형으로 신청할 수 있는 주택의 전용면적',/전용\s*면적|전용\s*\d|㎡|\d+형\s*\(/],
+ ['소득 심사 대상이 본인인지, 부모까지 포함하는지',/소득.*(본인|부모|세대|가구)|(본인|부모).*소득/],
+ ['미혼 자격 유지 기준일 (모집공고일·계약일·입주일)',/미혼|혼인하지/],
+ ['입주 후 혼인신고 및 배우자 전입 가능 여부',/혼인\s*신고|배우자.*전입|전입.*배우자|혼인.*(가능|불가|퇴거)/],
+ ['혼인 후 재계약 시 부부 합산 소득 재심사 여부',/재계약.*(소득|합산|배우자|혼인)|합산.*소득/],
+ ['소득 기준 초과 시 임대료 할증 또는 재계약 제한 여부',/할증|초과.*(재계약|임대료|퇴거)|재계약.*(제한|불가)/]];
+let ckd=store.get('rent-check',{});
+const ckOf=id=>ckd[id]||{};
+const ckCount=id=>CK.filter((_,i)=>(ckOf(id)[i]||{}).done).length;
+function ckHtml(it){const f=it.facts||[],st=ckOf(it.id);
+  return `<section class="ck"><h4>청년형 확인 리스트 <span class="ckb">${ckCount(it.id)}/${CK.length} 확인</span></h4><p class="sub">공고에서 찾은 문장을 자동으로 붙였어요. 없으면 공고문(PDF)에서 확인하고 메모해 두세요. 체크와 메모는 이 기기에 저장돼요.</p><ol>${CK.map(([q,re],i)=>{const hit=f.filter(x=>re.test(x)).slice(0,3);const v=st[i]||{};
+   return `<li><div class="q"><button class="tick" data-ck="${esc(it.id)}" data-i="${i}" aria-pressed="${!!v.done}" aria-label="확인함">${v.done?'✓':''}</button><div><div class="qt">${i+1}. ${esc(q)}</div>${hit.length?`<div class="found">${hit.map(x=>`<p>${esc(x)}</p>`).join('')}</div>`:'<div class="none">공고 요약에는 없어요. 공고문에서 확인이 필요해요.</div>'}<input data-memo="${esc(it.id)}" data-i="${i}" value="${esc(v.memo||'')}" placeholder="메모 (예: 공고문 12쪽, 공고일 기준)"></div></div></li>`}).join('')}</ol></section>`}
 function addr(it){const a=(it.place||'').split('(')[0].trim();return a&&!a.includes(',')&&a!=='서울'?a:''}
 function close(){document.getElementById('sheet').classList.remove('on')}
 document.addEventListener('click',e=>{const b=e.target.closest('button,#shade');if(!b)return;
@@ -300,11 +328,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,#shade');
   if(b.id==='vCal')return setView('cal');
   if(b.dataset.cal){calM=new Date(calM.getFullYear(),calM.getMonth()+ +b.dataset.cal,1);return drawCal()}
   if(b.dataset.day){const [y,m,d]=b.dataset.day.split('-');calSel=new Date(+y,m-1,+d);if(+calSel.getMonth()!==calM.getMonth())calM=new Date(+y,m-1,1);return drawCal()}
+  if(b.dataset.ck){const id=b.dataset.ck,i=b.dataset.i;ckd[id]=ckd[id]||{};ckd[id][i]=ckd[id][i]||{};ckd[id][i].done=!ckd[id][i].done;store.set('rent-check',ckd);const y=document.getElementById('panel').scrollTop;open(id);document.getElementById('panel').scrollTop=y;return}
   if(b.dataset.ics){const it=D.items.find(x=>x.id===b.dataset.ics);if(it)dlIcs(it);return}
   if(b.id==='allSeen'){markSeen(D.items.map(i=>i.id));return render()}
   if(b.dataset.id)open(b.dataset.id)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.getElementById('q').addEventListener('input',render);
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.memo)return;const id=t.dataset.memo,i=t.dataset.i;ckd[id]=ckd[id]||{};ckd[id][i]=ckd[id][i]||{};ckd[id][i].memo=t.value;store.set('rent-check',ckd)});
 const u=pd(D.updated);document.getElementById('upd').textContent=`마지막 업데이트 ${u.getMonth()+1}월 ${u.getDate()}일 ${String(u.getHours()).padStart(2,'0')}:${String(u.getMinutes()).padStart(2,'0')} · LH · SH · 청년안심주택 · 청약홈에서 매일 아침 자동 수집`;
 const bad=Object.entries(D.sources||{}).filter(([k,v])=>!v.ok).map(([k])=>k);
 if(bad.length)document.getElementById('upd').textContent+=` · ${bad.join(', ')}은 이번에 못 읽어 이전 정보 표시`;

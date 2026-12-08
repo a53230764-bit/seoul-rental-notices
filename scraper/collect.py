@@ -48,6 +48,22 @@ def text_of(html):
     return re.sub(r"[ \t ]*\n\s*", "\n", t)
 
 
+FACT = re.compile(r"전용\s*면적|전용\s*\d|㎡|\d+형\s*\(|소득|미혼|혼인|배우자|재계약|할증|초과")
+
+
+def facts(text, limit=30):
+    """청년형 확인 리스트에 쓸 문장(면적, 소득, 미혼, 혼인, 재계약, 할증)을 모은다."""
+    out, seen = [], set()
+    for line in re.split(r"\n|(?<=다\.)\s", text or ""):
+        line = re.sub(r"\s+", " ", line).strip(" -※*·■")
+        if 6 <= len(line) <= 260 and FACT.search(line) and line not in seen:
+            seen.add(line)
+            out.append(line)
+        if len(out) >= limit:
+            break
+    return out
+
+
 def who_from(title, typ):
     w = []
     if re.search(r"청년|대학생|기숙사|청년안심", title) or typ.startswith("청년안심"):
@@ -137,6 +153,8 @@ def lh():
 
 def lh_detail(it):
     t = text_of(get(it["url"]).text)
+    body = t[t.find("공급정보"):] if "공급정보" in t else t
+    it["facts"] = facts(body[: body.find("관련사이트")] if "관련사이트" in body else body)
     region = after(t, "모집지역")
     loc = next((m.group(1).strip() for m in re.finditer(r"소재지\s*:\s*([^\n]+)", t) if "서울" in m.group(1)), "")
     region = re.sub(r"^서울특별시\s*\(?|\)$", "", region).strip()
@@ -240,6 +258,7 @@ def soco():
                   "apply": "SH 인터넷청약" if public else "사업자 청약 페이지 (공고 본문 링크)",
                   "url": f"{SOCO}/youth/bbs/BMSR00015/view.do?boardId={x['boardId']}&menuNo=400008"}
             it["who"] = ["청년", "신혼부부"]
+            it["facts"] = facts(body)
             items.append(it)
     return items
 
