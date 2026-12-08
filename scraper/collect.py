@@ -139,6 +139,7 @@ def lh_detail(it):
     t = text_of(get(it["url"]).text)
     region = after(t, "모집지역")
     loc = next((m.group(1).strip() for m in re.finditer(r"소재지\s*:\s*([^\n]+)", t) if "서울" in m.group(1)), "")
+    region = re.sub(r"^서울특별시\s*\(?|\)$", "", region).strip()
     it["place"] = loc or (f"서울 {region}" if region else "서울")
     m = re.search(r"모집인원\n합계\n(\d[\d,]*)", t) or re.search(r"합계\n(\d[\d,]*)\n(\d[\d,]*)", t)
     if m:
