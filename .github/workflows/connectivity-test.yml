@@ -1,0 +1,27 @@
+name: connectivity-test
+on:
+  push:
+    branches: [connectivity-test]
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check each source site
+        run: |
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          check () {
+            name="$1"; url="$2"; needle="$3"
+            out=$(curl -sL -m 30 -A "$UA" -H "Accept-Language: ko-KR,ko" -o /tmp/body -w "%{http_code} %{size_download}" "$url" || echo "ERR 0")
+            if grep -q "$needle" /tmp/body 2>/dev/null; then found=yes; else found=no; fi
+            echo "RESULT | $name | http+bytes=$out | content_ok=$found"
+          }
+          check LH "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancList.do?mi=1026" "wrtancInfoBtn"
+          check LH_detail "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021160&ccrCnntSysDsCd=03&uppAisTpCd=13&aisTpCd=26&mi=1026" "공급일정"
+          check SH "https://www.i-sh.co.kr/main/lay2/program/S1T294C297/www/brd/m_247/list.do" "getDetailView"
+          check MyHome "https://www.myhome.go.kr/hws/portal/sch/selectRsdtRcritNtcView.do" "모집"
+          check ApplyHome "https://www.applyhome.co.kr/ai/aia/selectAPTLttotPblancListView.do" "분양"
+          out=$(curl -s -m 30 -A "$UA" -X POST -H "Content-Type: application/x-www-form-urlencoded" -d "bbsId=BMSR00015&pageIndex=1" -o /tmp/body -w "%{http_code} %{size_download}" "https://soco.seoul.go.kr/youth/pgm/home/yohome/bbsListJson.json" || echo "ERR 0")
+          if grep -q "resultList" /tmp/body; then found=yes; else found=no; fi
+          echo "RESULT | YouthHousing_JSON | http+bytes=$out | content_ok=$found"
+          check DataGoKr "https://apis.data.go.kr/" ""
