@@ -215,11 +215,12 @@ function open(id){const it=D.items.find(x=>x.id===id);if(!it)return;const s=stat
   <div class="meta"><span class="tag src">${esc(it.src)}</span><span class="tag">${esc(it.type)}</span>${it.who.map(w=>`<span class="tag">${esc(w)}</span>`).join('')}<span class="tag">${esc(s.k)}${s.k==='접수중'||s.k==='예정'?' · '+esc(s.label):''}</span></div>
   <h2 id="sTitle">${esc(it.title)}</h2>
   <h4>일정</h4><ul class="tl">${tl.map(([a,b,c])=>`<li class="${c}"><b>${esc(a)}</b><span class="num">${esc(b)}</span></li>`).join('')}</ul>
-  <dl class="kv"><dt>위치</dt><dd>${esc(it.place)}${addr(it)?`<br><a href="https://map.kakao.com/link/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">카카오맵</a> · <a href="https://map.naver.com/p/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">네이버지도</a>`:''}</dd><dt>공급 규모</dt><dd>${esc(it.supply)}</dd><dt>임대료·보증금</dt><dd>${esc(it.rent)}</dd><dt>입주 시기</dt><dd>${esc(it.movein||'공고문 참조')}</dd><dt>임대 기간</dt><dd>${esc(it.term)}</dd><dt>신청처</dt><dd>${esc(it.apply)}</dd><dt>문의</dt><dd class="num">${esc(it.contact)}</dd></dl>
+  <dl class="kv"><dt>위치</dt><dd>${esc(it.place)}${addr(it)?`<br><a href="https://map.kakao.com/link/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">카카오맵</a> · <a href="https://map.naver.com/p/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">네이버지도</a>`:''}</dd><dt>공급 규모</dt><dd>${esc(it.supply)}</dd><dt>임대료·보증금</dt><dd>${esc(it.rent)}</dd><dt>입주 시기</dt><dd>${esc(mv(it.movein))}</dd><dt>임대 기간</dt><dd>${esc(it.term)}</dd><dt>신청처</dt><dd>${esc(it.apply)}</dd><dt>문의</dt><dd class="num">${esc(it.contact)}</dd></dl>
   <h4>신청 자격</h4><ul class="elig">${it.elig.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
   <div class="btns"><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">공고 원문 보기</a><button class="btn alt" data-fav="${esc(it.id)}">${fav.has(it.id)?'★ 관심 해제':'☆ 관심 공고로'}</button></div>
   <p class="note">요약 정보입니다. 신청 전 공고문 원문으로 자격과 금액을 꼭 확인하세요.</p>`;
   document.getElementById('sheet').classList.add('on');document.getElementById('close').focus()}
+function mv(t){if(!t)return'공고문 참조';const m=t.match(/^(\d{4})\.(\d{1,2})$/);if(m&&new Date(+m[1],+m[2]-1)<today)return`기존 단지 (${t} 첫 입주), 입주일은 공고문 참조`;return t.replace(/[‘’']/g,"'")}
 function addr(it){const a=(it.place||'').split('(')[0].trim();return a&&!a.includes(',')&&a!=='서울'?a:''}
 function close(){document.getElementById('sheet').classList.remove('on')}
 document.addEventListener('click',e=>{const b=e.target.closest('button,#shade');if(!b)return;
