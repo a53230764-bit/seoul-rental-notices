@@ -56,6 +56,8 @@ def facts(text, limit=30):
     out, seen = [], set()
     for line in re.split(r"\n|(?<=다\.)\s", text or ""):
         line = re.sub(r"\s+", " ", line).strip(" -※*·■")
+        if "정보 제공" in line or "정보를 제공" in line:  # 표 설명 문구는 건너뜀
+            continue
         if 6 <= len(line) <= 260 and FACT.search(line) and line not in seen:
             seen.add(line)
             out.append(line)
