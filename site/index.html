@@ -41,6 +41,28 @@ h1{font-size:clamp(30px,6vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:bala
 .mapnote{font-size:13px;color:var(--mute);margin:8px 0 0}
 .pin{width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);background:var(--g)}
 .pin.hot{background:var(--coral)}.pin.wait{background:#7c8c86}.pin.new{outline:3px solid var(--coral)}
+.cal{margin-top:12px}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calhead h3{margin:0;font-size:22px}
+.calhead button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-top:10px}
+.grid .wd{text-align:center;font-size:13px;color:var(--mute);padding:4px 0}
+.grid .wd:first-child{color:var(--coral)}
+.dc{min-height:64px;border-radius:10px;background:var(--chip);border:2px solid transparent;padding:4px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.dc.out{opacity:.35}.dc.today{border-color:var(--g)}.dc[aria-pressed=true]{background:var(--g);color:#fff}
+.dc .n{font-size:14px;font-weight:700;line-height:1}
+.dc .dots{display:flex;flex-wrap:wrap;gap:2px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--g)}
+.dc[aria-pressed=true] .dot{box-shadow:0 0 0 1.5px #fff}
+.dot.open{background:#4caf7d}.dot.end{background:var(--coral)}.dot.res{background:#3b6fd8}.dot.etc{background:#9a7b2f}.dot.mv{background:#8e44ad}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:10px 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.daylist{list-style:none;padding:0;margin:8px 0 0}
+.daylist li{border-bottom:1px solid var(--line)}
+.daylist button{display:flex;gap:10px;align-items:center;width:100%;min-height:52px;background:none;border:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;padding:8px 0}
+.daylist .k{flex:none;font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;color:#fff}
+.k.open{background:#4caf7d}.k.end{background:var(--coral)}.k.res{background:#3b6fd8}.k.etc{background:#9a7b2f}.k.mv{background:#8e44ad}
+@media(max-width:600px){.dc{min-height:50px;padding:3px}.dot{width:6px;height:6px}}
 .leaflet-popup-content{font:14px/1.45 "Noto Sans KR",sans-serif}
 .leaflet-popup-content b{display:block;margin-bottom:2px}
 .leaflet-popup-content button{margin-top:6px;min-height:36px;border:0;border-radius:8px;background:var(--g);color:#fff;padding:0 12px;font:inherit;cursor:pointer}
@@ -112,8 +134,9 @@ h4{margin:18px 0 6px;font-size:16px}
 </div></header>
 
 <main><div class="wrap">
-  <div class="bar"><div class="seg" role="group" aria-label="보기 방식"><button id="vList" aria-pressed="true">목록</button><button id="vMap" aria-pressed="false">지도</button></div><button class="link" id="allSeen" hidden>새 공고 모두 확인함</button></div>
+  <div class="bar"><div class="seg" role="group" aria-label="보기 방식"><button id="vList" aria-pressed="true">목록</button><button id="vMap" aria-pressed="false">지도</button><button id="vCal" aria-pressed="false">달력</button></div><button class="link" id="allSeen" hidden>새 공고 모두 확인함</button></div>
   <div id="out"></div>
+  <div id="calWrap" class="cal" hidden></div>
   <div id="mapWrap" hidden><div id="map"></div><p class="mapnote" id="mapNote"></p></div>
   <h2 class="sec" style="margin-top:36px">공고 확인처 바로가기</h2>
   <div class="links">
@@ -192,9 +215,45 @@ function render(){
   setView(view);
 }
 function setView(v){view=v;store.set('rent-view',v);
-  document.getElementById('vList').setAttribute('aria-pressed',v==='list');document.getElementById('vMap').setAttribute('aria-pressed',v==='map');
-  document.getElementById('out').hidden=v==='map';document.getElementById('mapWrap').hidden=v!=='map';
-  if(v==='map')drawMap()}
+  for(const [b,k] of [['vList','list'],['vMap','map'],['vCal','cal']])document.getElementById(b).setAttribute('aria-pressed',v===k);
+  document.getElementById('out').hidden=v!=='list';document.getElementById('mapWrap').hidden=v!=='map';document.getElementById('calWrap').hidden=v!=='cal';
+  if(v==='map')drawMap();if(v==='cal')drawCal()}
+// ---- 달력
+const pdx=t=>{if(!t)return null;let m=String(t).match(/(\d{4})[-.]\s*(\d{1,2})[-.]\s*(\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);
+  m=String(t).match(/[‘’'](\d{2})\.\s*(\d{1,2})\.\s*(\d{1,2})/);if(m)return new Date(2000+ +m[1],m[2]-1,+m[3]);return null};
+const key=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+const kindOf=n=>/발표/.test(n)?'res':/입주/.test(n)?'mv':'etc';
+function events(rows){const ev={};const add=(d,k,label,it)=>{if(!d)return;(ev[key(d)]=ev[key(d)]||[]).push({k,label,it})};
+  rows.forEach(({it})=>{const a=pd(it.start),b=pd(it.end);
+    if(a&&b){for(let d=day(a);d<=day(b);d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){const last=+d===+day(b);add(d,last?'end':'open',last?'접수 마감':+d===+day(a)?'접수 시작':'접수 중',it)}}
+    else if(b)add(day(b),'end','접수 마감',it);
+    it.steps.forEach(([n,t])=>add(pdx(t),kindOf(n),n,it));
+    if(it.movein&&/[‘’']\d{2}\.|\d{4}[-.]\d{1,2}[-.]\d{1,2}/.test(it.movein))add(pdx(it.movein),'mv','입주 시작',it)});
+  return ev}
+let calM=new Date(today.getFullYear(),today.getMonth(),1),calSel=today;
+function drawCal(){const ev=events(lastF.filter(r=>r.s.k!=='마감'||true));const y=calM.getFullYear(),m=calM.getMonth();
+  const first=new Date(y,m,1),startD=new Date(y,m,1-first.getDay());const cells=[];
+  for(let i=0;i<42;i++){const d=new Date(startD.getFullYear(),startD.getMonth(),startD.getDate()+i);if(i===35&&d.getMonth()!==m)break;
+    const e=ev[key(d)]||[];const kinds=[...new Set(e.map(x=>x.k))];
+    cells.push(`<button class="dc ${d.getMonth()!==m?'out':''} ${+d===+today?'today':''}" data-day="${key(d)}" aria-pressed="${+d===+calSel}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일 일정 ${e.length}건"><span class="n num">${d.getDate()}</span><span class="dots">${['end','res','etc','mv'].filter(k=>kinds.includes(k)).map(k=>`<i class="dot ${k}"></i>`).join('')}${e.filter(x=>x.k==='open').length?'<i class="dot open"></i>':''}</span></button>`)}
+  const sel=(ev[key(calSel)]||[]).sort((a,b)=>({end:0,res:1,etc:2,mv:3,open:4}[a.k]-{end:0,res:1,etc:2,mv:3,open:4}[b.k]));
+  const cls={open:'접수 중',end:'마감',res:'발표',etc:'서류·계약',mv:'입주'};
+  document.getElementById('calWrap').innerHTML=`<div class="calhead"><button data-cal="-1" aria-label="이전 달">‹</button><h3 class="num">${y}년 ${m+1}월</h3><button data-cal="1" aria-label="다음 달">›</button></div>
+  <div class="legend"><span><i class="dot open"></i>접수 기간</span><span><i class="dot end"></i>접수 마감</span><span><i class="dot res"></i>발표</span><span><i class="dot etc"></i>서류·계약</span><span><i class="dot mv"></i>입주</span></div>
+  <div class="grid">${['일','월','화','수','목','금','토'].map(w=>`<div class="wd">${w}</div>`).join('')}${cells.join('')}</div>
+  <h2 class="sec">${calSel.getMonth()+1}월 ${calSel.getDate()}일 일정 · ${sel.length}건</h2>
+  ${sel.length?`<ul class="daylist">${sel.map(x=>`<li><button data-id="${esc(x.it.id)}"><span class="k ${x.k}">${esc(x.k==='open'?x.label:cls[x.k]===x.label?x.label:x.label)}</span><span>${isNew(x.it)?'<span class="nb">NEW</span>':''}${esc(x.it.title)}</span></button></li>`).join('')}</ul>`:'<p class="empty">이날은 일정이 없어요. 점이 있는 날짜를 눌러 보세요.</p>'}`}
+// ---- 내 캘린더(.ics)
+function ics(it){const p2=n=>String(n).padStart(2,'0');const dt=d=>`${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}`;
+  const esc2=t=>String(t).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//seoul-rental//KO','CALSCALE:GREGORIAN'];let n=0;
+  const ev=(d1,d2,title,alarm)=>{if(!d1)return;const e2=new Date((d2||d1).getFullYear(),(d2||d1).getMonth(),(d2||d1).getDate()+1);
+    L.push('BEGIN:VEVENT',`UID:${it.id}-${n++}@seoul-rental`,`DTSTAMP:${dt(new Date())}T000000Z`,`DTSTART;VALUE=DATE:${dt(d1)}`,`DTEND;VALUE=DATE:${dt(e2)}`,`SUMMARY:${esc2(title)}`,`DESCRIPTION:${esc2(it.url)}`);
+    if(alarm)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+esc2(alarm),'TRIGGER;RELATED=END:-P1D','END:VALARM');L.push('END:VEVENT')};
+  const a=pd(it.start),b=pd(it.end);
+  if(b)ev(a||b,b,`[접수] ${it.title}`,'오늘 접수 마감일이에요');
+  it.steps.forEach(([nm,t])=>ev(pdx(t),null,`[${nm}] ${it.title}`));
+  L.push('END:VCALENDAR');return L.join('\r\n')}
+function dlIcs(it){const blob=new Blob([ics(it)],{type:'text/calendar'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${it.title.slice(0,30)}.ics`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 function drawMap(){
   if(!window.L){document.getElementById('mapNote').textContent='지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';return}
   if(!map){map=L.map('map',{scrollWheelZoom:true}).setView([37.5665,126.978],11);
@@ -217,7 +276,7 @@ function open(id){const it=D.items.find(x=>x.id===id);if(!it)return;const s=stat
   <h4>일정</h4><ul class="tl">${tl.map(([a,b,c])=>`<li class="${c}"><b>${esc(a)}</b><span class="num">${esc(b)}</span></li>`).join('')}</ul>
   <dl class="kv"><dt>위치</dt><dd>${esc(it.place)}${addr(it)?`<br><a href="https://map.kakao.com/link/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">카카오맵</a> · <a href="https://map.naver.com/p/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">네이버지도</a>`:''}</dd><dt>공급 규모</dt><dd>${esc(it.supply)}</dd><dt>임대료·보증금</dt><dd>${esc(it.rent)}</dd><dt>입주 시기</dt><dd>${esc(mv(it.movein))}</dd><dt>임대 기간</dt><dd>${esc(it.term)}</dd><dt>신청처</dt><dd>${esc(it.apply)}</dd><dt>문의</dt><dd class="num">${esc(it.contact)}</dd></dl>
   <h4>신청 자격</h4><ul class="elig">${it.elig.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
-  <div class="btns"><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">공고 원문 보기</a><button class="btn alt" data-fav="${esc(it.id)}">${fav.has(it.id)?'★ 관심 해제':'☆ 관심 공고로'}</button></div>
+  <div class="btns"><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">공고 원문 보기</a>${it.end||it.steps.length?`<button class="btn alt" data-ics="${esc(it.id)}">내 캘린더에 추가</button>`:''}<button class="btn alt" data-fav="${esc(it.id)}">${fav.has(it.id)?'★ 관심 해제':'☆ 관심 공고로'}</button></div>
   <p class="note">요약 정보입니다. 신청 전 공고문 원문으로 자격과 금액을 꼭 확인하세요.</p>`;
   document.getElementById('sheet').classList.add('on');document.getElementById('close').focus()}
 function mv(t){if(!t)return'공고문 참조';const m=t.match(/^(\d{4})\.(\d{1,2})$/);if(m&&new Date(+m[1],+m[2]-1)<today)return`기존 단지 (${t} 첫 입주), 입주일은 공고문 참조`;return t.replace(/[‘’']/g,"'")}
@@ -229,6 +288,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,#shade');
   if(b.dataset.fav){const id=b.dataset.fav;fav.has(id)?fav.delete(id):fav.add(id);store.set('rent-fav',[...fav]);render();if(document.getElementById('sheet').classList.contains('on'))open(id);return}
   if(b.id==='vList')return setView('list');
   if(b.id==='vMap')return setView('map');
+  if(b.id==='vCal')return setView('cal');
+  if(b.dataset.cal){calM=new Date(calM.getFullYear(),calM.getMonth()+ +b.dataset.cal,1);return drawCal()}
+  if(b.dataset.day){const [y,m,d]=b.dataset.day.split('-');calSel=new Date(+y,m-1,+d);if(+calSel.getMonth()!==calM.getMonth())calM=new Date(+y,m-1,1);return drawCal()}
+  if(b.dataset.ics){const it=D.items.find(x=>x.id===b.dataset.ics);if(it)dlIcs(it);return}
   if(b.id==='allSeen'){markSeen(D.items.map(i=>i.id));return render()}
   if(b.dataset.id)open(b.dataset.id)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
