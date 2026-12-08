@@ -181,8 +181,10 @@ SOCO = "https://soco.seoul.go.kr"
 
 def parse_range(s, year_hint):
     s = re.sub(r"\([^)]*\)", " ", s or "")
-    dates = re.findall(r"(?:[‘'’]?(\d{4}|\d{2})\.\s*)?(\d{1,2})\.\s*(\d{1,2})\.?", s)
     times = re.findall(r"(\d{1,2}):(\d{2})", s)
+    s = re.sub(r"\d{1,2}:\d{2}", " ", s)
+    dates = re.findall(r"(?:[‘'’](\d{2})\.\s*|(\d{4})\.\s*)?(\d{1,2})\.\s*(\d{1,2})\.?", s)
+    dates = [(a or b, mo, d) for a, b, mo, d in dates if 1 <= int(mo) <= 12 and 1 <= int(d) <= 31]
     if not dates:
         return None, None
     y = year_hint
@@ -299,7 +301,10 @@ def applyhome():
 # ---------------------------------------------------------------- 합치기
 def keep(it):
     def d(s):
-        return datetime.strptime(s[:10], "%Y-%m-%d").date() if s else None
+        try:
+            return datetime.strptime(s[:10], "%Y-%m-%d").date() if s else None
+        except ValueError:
+            return None
     end, posted = d(it.get("end")), d(it.get("posted"))
     if end:
         return end >= TODAY - timedelta(days=14)
