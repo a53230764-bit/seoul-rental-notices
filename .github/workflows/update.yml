@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: 수집 도구 설치
-        run: pip install requests==2.32.3 beautifulsoup4==4.12.3
+        run: pip install requests==2.32.3 beautifulsoup4==4.12.3 pdfplumber==0.11.4 openpyxl==3.1.5
       - name: 공고 수집
         run: python scraper/collect.py
       - name: 수집 결과 요약
@@ -38,7 +38,8 @@ jobs:
           print(json.dumps(d['sources'], ensure_ascii=False))
           print('GEO', sum(1 for i in d['items'] if i.get('geo')), 'MOVEIN', [i.get('movein') for i in d['items'] if i.get('movein')][:8])
           for i in d['items']:
-              print('ITEM |', i['src'], '|', i['type'], '|', i['title'], '|', i.get('start'), '~', i.get('end'), '|', i.get('geo'), '|', i.get('movein'))
+              c = i.get('crit') or {}
+              print('ITEM |', i['src'], '|', i['type'], '|', i['title'], '|', i.get('start'), '~', i.get('end'), '|', 'units', len(c.get('units', [])), '| youth', [(r['label'], r.get('pct'), r.get('noLimit')) for r in c.get('youth', [])], '| couple', [(r['label'], r.get('pct'), r.get('dualPct'), r.get('noLimit')) for r in c.get('couple', [])])
           PY
       - name: 바뀐 공고 저장
         if: github.event_name != 'pull_request'
