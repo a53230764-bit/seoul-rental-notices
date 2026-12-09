@@ -1,0 +1,318 @@
+"""공고문(PDF·엑셀)에서 소득 기준, 소득 산정 방식, 주택형 면적을 뽑는다.
+
+여기서 뽑은 값만 사이트에서 판정에 쓴다. 공고문에서 찾지 못한 항목은 비워 두고,
+사이트는 그 공고를 '추가 확인 필요'로 표시한다. 기준을 짐작해서 채우지 않는다.
+"""
+import io
+import re
+
+AMT = r"\d{1,3}(?:,\d{3})+"
+
+
+def num(s):
+    return int(s.replace(",", ""))
+
+
+def read_pdf(data):
+    import pdfplumber
+    text, tables = [], []
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        for p in pdf.pages:
+            text.append(p.extract_text() or "")
+            try:
+                tables += p.extract_tables()
+            except Exception:
+                pass
+    return "\n".join(text), tables
+
+
+def read_xlsx(data):
+    """엑셀(공급주택목록)의 모든 시트를 표 목록으로 돌려준다."""
+    import openpyxl
+    wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+    out = []
+    for ws in wb.worksheets:
+        rows = [[None if c is None else str(c) for c in r] for r in ws.iter_rows(values_only=True)]
+        out.append([r for r in rows if any(r)])
+    return out
+
+
+# ---------------------------------------------------------------- 소득 표
+def income_table(text):
+    """'120% 4,576,036 7,039,524 …' 같은 줄을 {퍼센트: [1인, 2인, …]} 로 모은다."""
+    table = {}
+    for line in text.split("\n"):
+        m = re.match(r"\s*(?:\d순위\s*)?(\d{2,3})%\s+((?:" + AMT + r"\s*원?\s*){2,})$", line.strip())
+        if not m:
+            continue
+        vals = [num(v) for v in re.findall(AMT, m.group(2))]
+        if vals[0] < 1_000_000:  # 임대료·자산 표 등 다른 숫자 표는 건너뛴다
+            continue
+        table.setdefault(m.group(1), vals)
+    note = ""
+    m = re.search(r"1인\s*가구는\s*(\d+)\s*%p[^\n]*", text)
+    if m:
+        note = m.group(0).strip(" *※")
+    return table, note
+
+
+def ranks(text):
+    """'1순위 : 기준소득 100% 이하' 또는 '1순위 100% …' 형식의 소득 순위."""
+    out = {}
+    for m in re.finditer(r"(\d)순위\s*[:：]?\s*(?:기준소득\s*)?(\d{2,3})%", text):
+        out.setdefault(m.group(1), int(m.group(2)))
+    return out
+
+
+# ---------------------------------------------------------------- 신청자격 구간
+def block(text, start, stops):
+    i = text.find(start)
+    if i < 0:
+        return ""
+    j = min([k for k in (text.find(s, i + len(start)) for s in stops) if k > 0] or [len(text)])
+    return text[i:j]
+
+
+def clean(line):
+    return re.sub(r"\s+", " ", line).strip(" -※*·")
+
+
+def rule_from(sec, label, kind, size):
+    """한 신청자격 구간(예: 특별공급 청년 계층)에서 소득 규칙 하나를 만든다."""
+    r = {"label": label, "kind": kind}
+    lines = [clean(l) for l in sec.split("\n") if "소득" in l or "부모" in l]
+    if re.search(r"소득[^\n]{0,15}요건\s*없음|소득\s*기준\s*없음|소득\s*제한\s*없음", sec):
+        r["noLimit"] = True
+        r["text"] = [l for l in lines if "없음" in l][:2]
+        return r
+    m = re.search(r"(\d{2,3})%\s*이하", sec)
+    if m:
+        r["pct"] = int(m.group(1))
+    m = re.search(r"모두\s*소득이\s*있는\s*경우\s*(\d{2,3})%", sec)
+    if m:
+        r["dualPct"] = int(m.group(1))
+    extra = [clean(l) for l in sec.split("\n") if re.search(r"부모|단독\s*세대주|“?해당\s*세대”?\s*(월평균|모두)", l)]
+    if extra:
+        r["parents"] = " / ".join(extra[:4])
+    r["text"] = lines[:6]
+    if "pct" not in r:
+        r["unknown"] = True
+    r["size"] = size
+    return r
+
+
+def soco_rules(text, rk):
+    """청년안심주택 민간 공고문: ■ 특별공급 신청자격 / ■ 일반공급 신청자격 아래 (1) 청년 (2) (예비)신혼부부."""
+    youth, couple = [], []
+    for title, kind in (("특별공급 신청자격", "special"), ("일반공급 신청자격", "general")):
+        stops = ["■ 제출서류", "■ 공급 유형별 제출서류"] + (["일반공급 신청자격"] if kind == "special" else [])
+        sec = block(text, "■ " + title, stops)
+        if not sec:
+            continue
+        y = block(sec, "(1) 청년", ["(2)"])
+        c = block(sec, "(2) (예비)신혼부부", ["(3)", "■"])
+        name = "특별공급" if kind == "special" else "일반공급"
+        if y:
+            youth.append(rule_from(y, name, kind, 1))
+        if c:
+            couple.append(rule_from(c, name, kind, 2))
+    # 추가모집 공고처럼 자격 구간 없이 소득 순위표만 있으면, 특별공급은 순위표 최고 구간까지 신청 가능
+    if not youth and not couple and rk and "특별" in text:
+        top = max(rk.values())
+        for lst, size in ((youth, 1), (couple, 2)):
+            lst.append({"label": "특별공급", "kind": "special", "pct": top, "size": size,
+                        "text": [f"소득 순위표 최고 구간 {top}% 이하 (공고문의 1~{len(rk)}순위 표)"]})
+        follow = (re.search(r"[^\n]*신청\s*자격[^\n]*최초\s*모집\s*공고[^\n]*", text)
+                  or re.search(r"[^\n]*최초\s*모집\s*공고[^\n]*따름[^\n]*", text))
+        for lst in (youth, couple):
+            lst.append({"label": "일반공급", "kind": "general", "unknown": True,
+                        "text": [clean(follow.group(0)) if follow else "일반공급 소득 기준을 공고문에서 찾지 못함"]})
+    return youth, couple
+
+
+def lh_rules(text, is_youth, is_couple):
+    """LH 공고문: ■ 소득·자산 기준 표. 청년은 순위별 (1인) 금액, 신혼부부는 130%(맞벌이 200%) 형식."""
+    sec = block(text, "■ 소득·자산 기준", ["\n■", "신청 후 순위 변경"]) or block(text, "소득·자산 기준", ["\n■"])
+    youth, couple = [], []
+    if not sec:
+        return youth, couple
+    lines = sec.split("\n")
+    if is_youth:
+        last = -1
+        for i, l in enumerate(lines):
+            if "(1인)" not in l:
+                continue
+            ctx = "\n".join(lines[max(last + 1, i - 3): i + 1])
+            last = i
+            amt = re.search(r"\(1인\)\s*(" + AMT + ")", l)
+            rk = re.findall(r"(\d)순위", ctx)
+            pct = re.findall(r"(\d{2,3})%", ctx)
+            with_parents = "부모" in ctx
+            label = f"{rk[-1]}순위" if rk else "청년"
+            r = {"label": label + (" (본인+부모 소득)" if with_parents else " (본인 소득)"), "kind": "all", "size": 1,
+                 "amount": num(amt.group(1)) if amt else None, "pct": int(pct[-1]) if pct else None,
+                 "text": [clean(x) for x in ctx.split("\n") if "소득" in x or "(1인)" in x][:4]}
+            if with_parents:
+                amounts = {k: num(v) for k, v in re.findall(r"\((\d)인\)\s*(" + AMT + ")", l)}
+                r["parents"] = "본인과 부모의 월평균소득 합산 (가구원수 기준)"
+                r["amounts"] = amounts
+            youth.append(r)
+        if not youth:
+            m = re.search(r"(\d{2,3})%\s*이하", sec)
+            youth.append({"label": "청년", "kind": "all", "size": 1, "pct": int(m.group(1)) if m else None,
+                          "unknown": not m, "text": [clean(x) for x in lines if "소득" in x][:4]})
+    if is_couple:
+        m = re.search(r"월평균소득의\s*(\d{2,3})%\s*이하", sec)
+        d = re.search(r"모두\s*소득이\s*있는\s*경우\s*(\d{2,3})%", sec)
+        r = {"label": "신혼부부", "kind": "all", "size": 2, "text": [clean(x) for x in lines if "소득" in x][:4]}
+        if m:
+            r["pct"] = int(m.group(1))
+        else:
+            r["unknown"] = True
+        if d:
+            r["dualPct"] = int(d.group(1))
+        couple.append(r)
+    return youth, couple
+
+
+# ---------------------------------------------------------------- 소득 산정 방식
+METHODS = [
+    (r"사회보장정보시스템", "사회보장정보시스템으로 공적 소득자료 조회"),
+    (r"보수월액", "건강보험 보수월액 등 공적 소득"),
+    (r"건강보험\s*자격\s*득실", "건강보험 자격득실 확인서 제출"),
+    (r"원천징수", "근로소득 원천징수영수증 제출 (전년도, 신규취업자는 금년도)"),
+    (r"소득금액증명", "소득금액증명원 (사업자)"),
+    (r"월평균\s*소득현황\s*확인서", "월평균 소득현황 확인서 작성"),
+    (r"사실증명\s*\(?\s*신고사실\s*없음", "무소득자는 사실증명(신고사실없음)"),
+]
+
+
+def methods(text):
+    out = [label for pat, label in METHODS if re.search(pat, text)]
+    m = re.search(r"(?:전년도|\d{4}년(?:도)?)\s*도시근로자[^\n]{0,30}월평균\s*소득", text)
+    basis = clean(m.group(0)) if m else ""
+    return out, basis
+
+
+# ---------------------------------------------------------------- 주택형 면적
+def fnum(s):
+    m = re.search(r"\d+(?:\.\d+)?", s or "")
+    return float(m.group(0)) if m else None
+
+
+def units_from_tables(tables):
+    units = []
+    for t in tables:
+        if not t or len(t) < 2:
+            continue
+        head = [" ".join(filter(None, col)) for col in zip(*[[(c or "").replace("\n", "") for c in r] for r in t[:2]])]
+        ix = lambda pat: next((i for i, h in enumerate(head) if re.search(pat, h)), None)
+        ex, co = ix(r"주거\s*전용|전용\s*면적|^전용"), ix(r"주거\s*공용|공용\s*면적")
+        tot = ix(r"합계")
+        tot = tot if tot is not None else next((i for i, h in enumerate(head) if "계약" in h and "전용" not in h), None)
+        if ex is None or (co is None and tot is None):
+            continue
+        g, ty, sp, ge = ix(r"공급\s*유형|구\s*분"), ix(r"타입|주택형|형별"), ix(r"특별"), ix(r"일반")
+        group = None
+        for r in t[2:]:
+            r = [(c or "").replace("\n", "") for c in r] + [""] * len(head)
+            if g is not None and r[g]:
+                group = r[g]
+            e = fnum(r[ex])
+            if not e or e > 200:
+                continue
+            u = {"group": "청년" if group and "청년" in group else "신혼부부" if group and "신혼" in group else (group or ""),
+                 "type": r[ty] if ty is not None else "", "excl": e}
+            if co is not None and fnum(r[co]):
+                u["supply"] = round(e + fnum(r[co]), 2)
+            if tot is not None and fnum(r[tot]):
+                u["contract"] = fnum(r[tot])
+            for k, i in (("special", sp), ("general", ge)):
+                if i is not None:
+                    u[k] = int(fnum(r[i]) or 0)
+            units.append(u)
+    if units:
+        return units
+    # 면적 표가 없으면 '41.21㎡ (52타입)' 칸이 있는 표(임대조건 표 등)에서 전용면적만 모은다
+    seen = set()
+    for t in tables:
+        grp = ""
+        for r in t or []:
+            cells = [(c or "").replace("\n", "") for c in r]
+            grp = next((c for c in cells[:2] if re.search(r"청년|신혼", c)), grp)
+            area = next((re.match(r"(\d+\.\d+)㎡\s*\(([^)]+)\)", c) for c in cells if re.match(r"\d+\.\d+㎡\s*\(", c)), None)
+            if not area:
+                continue
+            kind = next((c[:2] for c in cells if c in ("특별", "일반", "특별공급", "일반공급")), "")
+            key = (area.group(2), kind)
+            if key in seen:
+                continue
+            seen.add(key)
+            u = {"group": "청년" if "청년" in grp else "신혼부부" if "신혼" in grp else "", "type": area.group(2),
+                 "excl": float(area.group(1))}
+            if kind:
+                u["special" if kind.startswith("특별") else "general"] = 1
+            units.append(u)
+    return units
+
+
+def units_from_sheet(rows):
+    """LH 공급주택목록 엑셀: 머리글에 '전용'이 있는 줄을 찾아 아래 줄을 읽는다."""
+    for hi, row in enumerate(rows[:15]):
+        head = [(c or "").replace("\n", "").replace(" ", "") for c in row]
+        ex = next((i for i, h in enumerate(head) if "전용" in h), None)
+        if ex is None:
+            continue
+        co = next((i for i, h in enumerate(head) if "공용" in h and "기타" not in h), None)
+        sup = next((i for i, h in enumerate(head) if re.search(r"공급면적", h)), None)
+        tot = next((i for i, h in enumerate(head) if re.search(r"계약면적|합계", h)), None)
+        ty = next((i for i, h in enumerate(head) if re.search(r"주택형|타입|형별|유형", h)), None)
+        units = []
+        for r in rows[hi + 1:]:
+            e = fnum(r[ex]) if ex < len(r) else None
+            if not e or e > 200:
+                continue
+            u = {"group": "", "type": (r[ty] or "") if ty is not None and ty < len(r) else "", "excl": e}
+            if co is not None and co < len(r) and fnum(r[co]):
+                u["supply"] = round(e + fnum(r[co]), 2)
+            elif sup is not None and sup < len(r) and fnum(r[sup]):
+                u["supply"] = fnum(r[sup])
+            if tot is not None and tot < len(r) and fnum(r[tot]):
+                u["contract"] = fnum(r[tot])
+            units.append(u)
+        if units:
+            return units
+    return []
+
+
+def summarize_units(units, cap=40):
+    """주택이 수백 호인 매입임대 목록은 면적이 같은 것끼리 묶는다."""
+    if len(units) <= cap:
+        return units
+    agg = {}
+    for u in units:
+        k = (u["group"], u["excl"], u.get("supply"), u.get("contract"))
+        if k not in agg:
+            agg[k] = dict(u, type=u.get("type") or "", count=0)
+        agg[k]["count"] += 1
+    out = sorted(agg.values(), key=lambda u: -u["excl"])
+    return out[:cap]
+
+
+# ---------------------------------------------------------------- 전체
+def parse(text, tables, src, is_youth=True, is_couple=True):
+    table, note = income_table(text)
+    rk = ranks(text)
+    if src == "LH":
+        youth, couple = lh_rules(text, is_youth, is_couple)
+    else:
+        youth, couple = soco_rules(text, rk)
+    meth, basis = methods(text)
+    c = {"table": table, "tableNote": note, "ranks": rk, "youth": youth, "couple": couple,
+         "method": meth, "basis": basis, "units": units_from_tables(tables)}
+    c["single"] = bool(re.search(r"미혼", text))
+    c["engaged"] = bool(re.search(r"예비\s*신혼부부", text))
+    m = re.search(r"모집\s*공고일[^\n]{0,8}?\(?(\d{4}\.\s*\d{1,2}\.\s*\d{1,2})", text)
+    if m:
+        c["noticeDate"] = re.sub(r"\s", "", m.group(1))
+    return c

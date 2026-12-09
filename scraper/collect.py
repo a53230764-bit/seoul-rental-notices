@@ -48,22 +48,6 @@ def text_of(html):
     return re.sub(r"[ \t ]*\n\s*", "\n", t)
 
 
-FACT = re.compile(r"전용\s*면적|전용\s*\d|㎡|\d+형\s*\(|소득|미혼|혼인|배우자|재계약|할증|초과")
-
-
-def facts(text, limit=30):
-    """청년형 확인 리스트에 쓸 문장(면적, 소득, 미혼, 혼인, 재계약, 할증)을 모은다."""
-    out, seen = [], set()
-    for line in re.split(r"\n|(?<=다\.)\s", text or ""):
-        line = re.sub(r"\s+", " ", line).strip(" -※*·■")
-        if 6 <= len(line) <= 260 and FACT.search(line) and line not in seen:
-            seen.add(line)
-            out.append(line)
-        if len(out) >= limit:
-            break
-    return out
-
-
 def who_from(title, typ):
     w = []
     if re.search(r"청년|대학생|기숙사|청년안심", title) or typ.startswith("청년안심"):
@@ -152,9 +136,9 @@ def lh():
 
 
 def lh_detail(it):
-    t = text_of(get(it["url"]).text)
-    body = t[t.find("공급정보"):] if "공급정보" in t else t
-    it["facts"] = facts(body[: body.find("관련사이트")] if "관련사이트" in body else body)
+    html = get(it["url"]).text
+    t = text_of(html)
+    it["files"] = re.findall(r"fileDownLoad\(\s*'(\d+)'\s*\)[^>]*>\s*([^<]+?)\s*</a>", html)
     region = after(t, "모집지역")
     loc = next((m.group(1).strip() for m in re.finditer(r"소재지\s*:\s*([^\n]+)", t) if "서울" in m.group(1)), "")
     region = re.sub(r"^서울특별시\s*\(?|\)$", "", region).strip()
@@ -258,7 +242,7 @@ def soco():
                   "apply": "SH 인터넷청약" if public else "사업자 청약 페이지 (공고 본문 링크)",
                   "url": f"{SOCO}/youth/bbs/BMSR00015/view.do?boardId={x['boardId']}&menuNo=400008"}
             it["who"] = ["청년", "신혼부부"]
-            it["facts"] = facts(body)
+            it["files"] = x.get("atchFileId")
             items.append(it)
     return items
 
@@ -379,6 +363,81 @@ def geocode(items):
     print(f"좌표: 새로 조회 {asked}건, 지도 표시 {sum(1 for i in items if i.get('geo'))}건")
 
 
+# ---------------------------------------------------------------- 공고문 파일 읽기
+MAX_NEW_DOCS = 40
+
+
+def soco_pdf(atch):
+    """청년안심주택 첨부파일 중 첫 PDF(공고문)를 찾는다."""
+    for sn in (1, 2, 3):
+        r = get(f"{SOCO}/coHouse/cmmn/file/fileDown.do?atchFileId={atch}&fileSn={sn}")
+        if r.content[:4] == b"%PDF":
+            return r.content, f"첨부 {sn}번 공고문(PDF)"
+    return None, ""
+
+
+def lh_docs(files):
+    pdf = next(((f, n) for f, n in files if n.lower().endswith(".pdf") and "공고문" in n), None) \
+        or next(((f, n) for f, n in files if n.lower().endswith(".pdf")), None)
+    xls = next(((f, n) for f, n in files if n.lower().endswith((".xlsx", ".xlsm")) and "목록" in n), None)
+    return pdf, xls
+
+
+def criteria(items, prev_items):
+    """공고문 PDF(LH는 공급주택목록 엑셀도)를 읽어 it['crit'] 에 넣는다. 같은 파일은 다시 읽지 않는다."""
+    import pdfparse
+    old = {i["id"]: i.get("crit") for i in prev_items if i.get("crit")}
+    new = 0
+    for it in items:
+        files = it.pop("files", None)
+        if not files:
+            if it["id"] in old:
+                it["crit"] = old[it["id"]]
+            continue
+        key = files if isinstance(files, str) else ",".join(f for f, _ in files)
+        if old.get(it["id"], {}).get("key") == key:
+            it["crit"] = old[it["id"]]
+            continue
+        if new >= MAX_NEW_DOCS:
+            continue
+        new += 1
+        try:
+            youth = it["src"] != "LH" or "청년" in it["title"] or it["type"] == "행복주택"
+            couple = it["src"] != "LH" or "신혼" in it["title"] or it["type"] == "행복주택"
+            sheets = []
+            if it["src"] == "LH":
+                pdf, xls = lh_docs(files)
+                if not pdf:
+                    continue
+                data, name = get(f"{LH}/lhapply/lhFile.do?fileid={pdf[0]}").content, pdf[1]
+                if xls:
+                    try:
+                        sheets = pdfparse.read_xlsx(get(f"{LH}/lhapply/lhFile.do?fileid={xls[0]}").content)
+                    except Exception as e:
+                        print(f"  목록 엑셀 실패 {it['id']}: {e}", file=sys.stderr)
+            else:
+                data, name = soco_pdf(files)
+            if not data or data[:4] != b"%PDF":
+                continue
+            text, tables = pdfparse.read_pdf(data)
+            c = pdfparse.parse(text, tables, it["src"], youth, couple)
+            if not c["units"]:
+                for rows in sheets:
+                    c["units"] = pdfparse.units_from_sheet(rows)
+                    if c["units"]:
+                        c["unitsFrom"] = xls[1]
+                        break
+            grp = "청년" if youth and not couple else "신혼부부" if couple and not youth else ""
+            for u in c["units"]:
+                u["group"] = u["group"] or grp
+            c["units"] = pdfparse.summarize_units(c["units"])
+            c["file"], c["key"] = name, key
+            it["crit"] = c
+            print(f"  공고문 {it['id']}: 주택형 {len(c['units'])}, 청년 규칙 {len(c['youth'])}, 신혼 규칙 {len(c['couple'])}")
+        except Exception as e:
+            print(f"  공고문 읽기 실패 {it['id']}: {e}", file=sys.stderr)
+
+
 # ---------------------------------------------------------------- 합치기
 def keep(it):
     def d(s):
@@ -419,6 +478,12 @@ def main():
     found = {i["id"]: i.get("found") for i in prev_items}
     for it in uniq:
         it["found"] = found.get(it["id"]) or (TODAY.isoformat() if prev_items else None)
+    try:
+        criteria(uniq, prev_items)
+    except Exception as e:
+        print(f"공고문 단계 건너뜀: {e}", file=sys.stderr)
+    for it in uniq:
+        it.pop("files", None)
     try:
         geocode(uniq)
     except Exception as e:
