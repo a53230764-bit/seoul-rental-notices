@@ -171,6 +171,21 @@ h4{margin:18px 0 6px;font-size:16px}
 .btn.alt{background:var(--chip);color:var(--ink)}
 .note{font-size:13px;color:var(--mute);margin-top:14px}
 @media(max-width:600px){.stats{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.item{grid-template-columns:62px minmax(0,1fr) 44px;gap:10px}.dd b{font-size:24px}.kv{grid-template-columns:6em minmax(0,1fr)}}
+/* 밝은 머리 영역: 배경은 하얗게, 초록은 포인트로만 */
+header{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
+header h1{color:var(--g)}
+:root[data-theme=dark] header h1{color:#9fe0c4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) header h1{color:#9fe0c4}}
+header .upd,header .stat span,header .flab,header .me summary small,header .mef label,header .mehint{color:var(--mute)}
+header .stat,header .me{background:var(--chip)}
+header .stat.new b{color:var(--g)}
+header .me summary,header .stat b{color:var(--ink)}
+header .stat.new b{color:light-dark(#00463c,#9fe0c4)}
+header .stat.hot b{color:var(--coral)}
+header .favbtn{border-color:var(--line);color:var(--ink)}
+header .chipbtn{border-color:var(--line);color:var(--ink)}
+header .chipbtn[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+header #q,header .mef input,header .mef select{border:1px solid var(--line);background:var(--card);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -228,6 +243,7 @@ const now=new Date(),today=day(now);
 const fmt=d=>d?`${d.getMonth()+1}.${d.getDate()}`:'';
 const fmtT=(d,s)=>d?`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}${/T/.test(s)&&!/T00:00|T23:59/.test(s)?' '+s.slice(11,16):''}`:'';
 const store={get(k,v){try{return JSON.parse(localStorage.getItem(k))??v}catch(e){return v}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 let fav=new Set(store.get('rent-fav',[]));
 const st=Object.assign({status:'열림',type:'전체',who:'전체',me:'전체'},store.get('rent-filter',{}));
 function status(it){const s=pd(it.start),e=pd(it.end);
