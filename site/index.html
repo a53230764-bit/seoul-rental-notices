@@ -234,6 +234,7 @@ function rulesFor(rules,u){return rules.filter(r=>r.kind==='all'||!u||(u.special
 function limitOf(r,c,size,dual){
   if(r.noLimit)return{st:'ok',label:'소득 제한 없음'};
   if(r.unknown)return{st:'check',label:'공고문에서 기준을 확인하지 못함'};
+  if(size===1&&r.amounts)return{st:'check',label:`본인+부모 소득 합산 기준 (1인 ${man(r.amounts[1])}, 3인 ${man(r.amounts[3])} 등), 부모 소득을 알아야 판정 가능`};
   if(size===2&&dual&&r.dualAmount2)return{st:'lim',v:r.dualAmount2,label:`${r.dualPct}% (맞벌이), 2인 가구 ${man(r.dualAmount2)} 이하`};
   if(size===2&&r.amount2)return{st:'lim',v:r.amount2,label:`${r.pct}%, 2인 가구 ${man(r.amount2)} 이하`};
   if(size===1&&r.amount)return{st:'lim',v:r.amount,label:`${r.pct?r.pct+'%, ':''}1인 ${man(r.amount)} 이하`};
