@@ -325,6 +325,65 @@ def soco_homes(items, prev_items):
         it["home"] = home
 
 
+def wide(s):
+    return re.sub(r"[\s·.()\[\]_\-]|최초|추가|모집|공고|예정", "", s or "").lower()
+
+
+def same_home(item, board_title):
+    a, b = norm(item["title"]), norm(board_title)
+    if a and b and (a in b or b in a):
+        return True
+    h = (item.get("home") or {}).get("name")
+    if not h:
+        return False
+    st = norm(h.split()[0])
+    rest = norm(h)[len(st):]
+    w = wide(board_title)
+    return bool(st and rest) and st in w and rest in w
+
+
+def soco_first(items, prev_items):
+    """추가모집 공고에 같은 단지의 최초 모집공고(게시판의 예전 글)를 찾아 붙인다."""
+    old = {i["id"]: i.get("first") for i in prev_items if i.get("first")}
+    need = []
+    for it in items:
+        if it["src"] != "청년안심주택" or "추가" not in it["title"]:
+            continue
+        if it["id"] in old:
+            it["first"] = old[it["id"]]
+        else:
+            need.append(it)
+    if need:
+        find_first(need)
+    for it in items:
+        f = it.get("first")
+        if f and f.get("url"):
+            it.setdefault("docs", []).append({"name": f"최초 모집공고 ({f.get('posted') or ''})", "url": f["url"]})
+
+
+def find_first(need):
+    board = []
+    for page in range(1, 120):
+        rows = post(f"{SOCO}/youth/pgm/home/yohome/bbsListJson.json",
+                    {"bbsId": "BMSR00015", "pageIndex": str(page)}).json().get("resultList", [])
+        if not rows:
+            break
+        board += [x for x in rows if "최초" in x.get("nttSj", "")]
+        if all(any(same_home(it, x["nttSj"]) and (x.get("optn1") or "") <= (it.get("posted") or "9") for x in board) for it in need):
+            break
+    for it in need:
+        hits = [x for x in board if same_home(it, x["nttSj"]) and (x.get("optn1") or "") <= (it.get("posted") or "9")]
+        if not hits:
+            it["first"] = {"missing": True}
+            print(f"  최초 모집공고 못 찾음 {it['id']} {it['title']}", file=sys.stderr)
+            continue
+        x = max(hits, key=lambda x: x.get("optn1") or "")
+        it["first"] = {"title": re.sub(r"^\[[^\]]+\]\s*", "", x["nttSj"]).strip(), "posted": x.get("optn1"),
+                       "atch": x.get("atchFileId"),
+                       "url": f"{SOCO}/youth/bbs/BMSR00015/view.do?boardId={x['boardId']}&menuNo=400008"}
+        print(f"  최초 모집공고 {it['id']} → {it['first']['title']} ({it['first']['posted']})")
+
+
 # ---------------------------------------------------------------- SH
 SH = "https://www.i-sh.co.kr/main/lay2/program/S1T294C297/www/brd/m_247"
 
@@ -461,11 +520,56 @@ def lh_docs(files):
     return pdf, xls
 
 
+def merge_first(c, f, first):
+    """추가모집 공고문에서 못 찾은 기준을 최초 모집공고 내용으로 채우고, 채운 항목을 기록한다."""
+    import copy
+    f = copy.deepcopy(f)
+    filled = []
+    for g in ("youth", "couple"):
+        own, known = c.get(g) or [], [r for r in f.get(g) or [] if not r.get("unknown")]
+        if not known:
+            continue
+        if not own or all(r.get("unknown") for r in own):
+            c[g] = [dict(r, fromFirst=True) for r in f[g]]
+            filled.append(g)
+            continue
+        for i, r in enumerate(own):
+            m = r.get("unknown") and next((b for b in known if b.get("label") == r.get("label")), None)
+            if m:
+                own[i] = dict(m, fromFirst=True)
+                if g not in filled:
+                    filled.append(g)
+    if not c.get("units") and f.get("units"):
+        c["units"] = f["units"]
+        filled.append("units")
+    if not c.get("table") and f.get("table"):
+        for k in ("table", "tableNote", "ranks", "basis"):
+            c[k] = f.get(k)
+        filled.append("table")
+    if not c.get("method") and f.get("method"):
+        c["method"] = f["method"]
+        filled.append("method")
+    lv = []
+    for k, v in (f.get("living") or {}).items():
+        if v and not (c.get("living") or {}).get(k):
+            c.setdefault("living", {})[k] = v
+            lv.append(k)
+    if lv:
+        c["livingFirst"] = lv
+        filled.append("living")
+    if not c.get("engaged") and f.get("engaged"):
+        c["engaged"] = True
+        filled.append("engaged")
+    c["first"] = {"title": first["title"], "posted": first.get("posted"), "url": first["url"],
+                  "noticeDate": f.get("noticeDate")}
+    c["fromFirst"] = filled
+
+
 def criteria(items, prev_items):
     """공고문 PDF(LH는 공급주택목록 엑셀도)를 읽어 it['crit'] 에 넣는다. 같은 파일은 다시 읽지 않는다."""
     import pdfparse
     old = {i["id"]: i.get("crit") for i in prev_items if i.get("crit")}
-    new = 0
+    new, first_cache = 0, {}
     for it in items:
         files = it.pop("files", None)
         if not files:
@@ -473,6 +577,8 @@ def criteria(items, prev_items):
                 it["crit"] = old[it["id"]]
             continue
         key = files if isinstance(files, str) else ",".join(f for f, _ in files)
+        if it.get("first", {}).get("atch"):
+            key += "|" + it["first"]["atch"]
         if old.get(it["id"], {}).get("key") == key and old[it["id"]].get("v") == pdfparse.VERSION:
             it["crit"] = old[it["id"]]
             continue
@@ -512,6 +618,17 @@ def criteria(items, prev_items):
                     if c["units"]:
                         c["unitsFrom"] = xls[1]
                         break
+            if it.get("first", {}).get("atch"):
+                try:
+                    fa = it["first"]["atch"]
+                    if fa not in first_cache:
+                        fdata, _ = soco_pdf(fa)
+                        first_cache[fa] = pdfparse.parse(*pdfparse.read_pdf(fdata), it["src"], youth, couple) \
+                            if fdata and fdata[:4] == b"%PDF" else None
+                    if first_cache[fa]:
+                        merge_first(c, first_cache[fa], it["first"])
+                except Exception as e:
+                    print(f"  최초 공고문 읽기 실패 {it['id']}: {e}", file=sys.stderr)
             grp = "청년" if youth and not couple else "신혼부부" if couple and not youth else ""
             for u in c["units"]:
                 u["group"] = u["group"] or grp
@@ -568,6 +685,10 @@ def main():
         soco_homes(uniq, prev_items)
     except Exception as e:
         print(f"단지 정보 단계 건너뜀: {e}", file=sys.stderr)
+    try:
+        soco_first(uniq, prev_items)
+    except Exception as e:
+        print(f"최초 모집공고 단계 건너뜀: {e}", file=sys.stderr)
     try:
         criteria(uniq, prev_items)
     except Exception as e:
