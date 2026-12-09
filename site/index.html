@@ -234,6 +234,8 @@ function rulesFor(rules,u){return rules.filter(r=>r.kind==='all'||!u||(u.special
 function limitOf(r,c,size,dual){
   if(r.noLimit)return{st:'ok',label:'소득 제한 없음'};
   if(r.unknown)return{st:'check',label:'공고문에서 기준을 확인하지 못함'};
+  if(size===2&&dual&&r.dualAmount2)return{st:'lim',v:r.dualAmount2,label:`${r.dualPct}% (맞벌이), 2인 가구 ${man(r.dualAmount2)} 이하`};
+  if(size===2&&r.amount2)return{st:'lim',v:r.amount2,label:`${r.pct}%, 2인 가구 ${man(r.amount2)} 이하`};
   if(size===1&&r.amount)return{st:'lim',v:r.amount,label:`${r.pct?r.pct+'%, ':''}1인 ${man(r.amount)} 이하`};
   const pct=dual&&r.dualPct?r.dualPct:r.pct;const row=c.table&&c.table[pct];
   if(row&&row[size-1])return{st:'lim',v:row[size-1],label:`${pct}%${dual&&r.dualPct?' (맞벌이)':''}, ${size}인 가구 ${man(row[size-1])} 이하`};
@@ -297,7 +299,7 @@ function judgeHtml(it){const c=it.crit,j=judge(it);const pst=s=>({ok:'충족',no
    <div><span>${jbadge('A 청년 1인',j.A)}</span><span class="why">미혼 청년 1인 신청${aLine?'<br>'+aLine:''}${j.A.why.length?'<br>'+j.A.why.map(esc).join(' · '):''}${par.length?'<br><b>부모·세대 소득 조건 있음</b>':''}</span></div>
    <div><span>${jbadge('B 예비신혼',j.B)}</span><span class="why">예비신혼부부 합산${bLine?'<br>'+bLine:''}${j.B.why.length?'<br>'+j.B.why.map(esc).join(' · '):''}</span></div></div>`;
   if(c){const thr=+me.thr||42.98;
-    if(c.units&&c.units.length)h+=`<b>주택형 면적 (㎡)</b> <span class="why">${me.basis==='supply'?'공급면적':'계약면적'} ${thr}㎡(${py(thr)}평) 초과 기준</span><table class="ut"><tr><th>주택형</th><th>전용</th><th>공급</th><th>계약</th><th>판정</th></tr>${c.units.map(u=>unitRow(u,areaOf(u)==='ok')).join('')}</table>`;
+    if(c.units&&c.units.length)h+=`<b>주택형 면적 (㎡)</b> <span class="why">${me.basis==='supply'?'공급면적':'계약면적'} ${thr}㎡(${py(thr)}평) 초과 기준</span>${c.unitTotal>c.units.length?`<p class="why">공급 주택 ${c.unitTotal}호 중 면적이 큰 순으로 묶어 보여줘요</p>`:''}<table class="ut"><tr><th>주택형</th><th>전용</th><th>공급</th><th>계약</th><th>판정</th></tr>${c.units.map(u=>unitRow(u,areaOf(u)==='ok')).join('')}</table>`;
     h+=(c.youth||[]).length?`<b>청년 소득 기준 (공고문)</b>${c.youth.map(r=>ruleHtml(r,c)).join('')}`:'';
     h+=(c.couple||[]).length?`<b>신혼부부 소득 기준 (공고문)</b>${c.couple.map(r=>ruleHtml(r,c)).join('')}`:'';
     const tb=Object.entries(c.table||{}).filter(([p,v])=>+p>=100).sort((a,b)=>a[0]-b[0]);

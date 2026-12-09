@@ -435,6 +435,7 @@ def criteria(items, prev_items):
             grp = "청년" if youth and not couple else "신혼부부" if couple and not youth else ""
             for u in c["units"]:
                 u["group"] = u["group"] or grp
+            c["unitTotal"] = len(c["units"])
             c["units"] = pdfparse.summarize_units(c["units"])
             c["file"], c["key"] = name, key
             it["crit"] = c

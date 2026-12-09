@@ -116,24 +116,31 @@ def soco_rules(text, rk):
             youth.append(rule_from(y, name, kind, 1))
         if c:
             couple.append(rule_from(c, name, kind, 2))
-    # 추가모집 공고처럼 자격 구간 없이 소득 순위표만 있으면, 특별공급은 순위표 최고 구간까지 신청 가능
-    if not youth and not couple and rk and "특별" in text:
+    if youth or couple:
+        return youth, couple
+    # 추가모집 공고: 자격 구간 없이 '그 외 신청자격은 최초 모집공고를 따름'과 소득 순위표만 있는 경우가 많다
+    follow = (re.search(r"그\s*외\s*신청\s*자격[^\n]*", text)
+              or re.search(r"[^\n]*최초\s*모집\s*공고[^\n]*따름[^\n]*", text))
+    note = clean(follow.group(0))[:120] if follow else ""
+    if rk and "특별공급" in text:
         top = max(rk.values())
         for lst, size in ((youth, 1), (couple, 2)):
             lst.append({"label": "특별공급", "kind": "special", "pct": top, "size": size,
                         "text": [f"소득 순위표 최고 구간 {top}% 이하 (공고문의 1~{len(rk)}순위 표)"]})
-        follow = (re.search(r"[^\n]*신청\s*자격[^\n]*최초\s*모집\s*공고[^\n]*", text)
-                  or re.search(r"[^\n]*최초\s*모집\s*공고[^\n]*따름[^\n]*", text))
+    if "일반공급" in text:
         for lst in (youth, couple):
             lst.append({"label": "일반공급", "kind": "general", "unknown": True,
-                        "text": [clean(follow.group(0)) if follow else "일반공급 소득 기준을 공고문에서 찾지 못함"]})
+                        "text": [note or "일반공급 소득 기준을 공고문에서 찾지 못함"]})
     return youth, couple
 
 
 def lh_rules(text, is_youth, is_couple):
     """LH 공고문: ■ 소득·자산 기준 표. 청년은 순위별 (1인) 금액, 신혼부부는 130%(맞벌이 200%) 형식."""
-    sec = block(text, "■ 소득·자산 기준", ["\n■", "신청 후 순위 변경"]) or block(text, "소득·자산 기준", ["\n■"])
     youth, couple = [], []
+    if re.search(r"\d-\d\.\s*청년\s*계층", text):
+        return happy_rules(text, is_youth, is_couple)
+    m = re.search(r"■\s*소득\s*\S?\s*(?:자산\s*)?기준", text)
+    sec = block(text, m.group(0), ["\n■", "신청 후 순위 변경"]) if m else ""
     if not sec:
         return youth, couple
     lines = sec.split("\n")
@@ -175,6 +182,45 @@ def lh_rules(text, is_youth, is_couple):
     return youth, couple
 
 
+def section(text, head):
+    m = re.search(r"\n\d-\d\.\s*" + head, text)
+    if not m:
+        return ""
+    n = re.search(r"\n\d-\d\.\s", text[m.end():])
+    return text[m.start(): m.end() + (n.start() if n else len(text))]
+
+
+def happy_rules(text, is_youth, is_couple):
+    """LH 행복주택 공고문: '3-2. 청년 계층', '3-3. 신혼부부·한부모가족 계층' 아래 가구원수별 금액표."""
+    youth, couple = [], []
+    y = section(text, r"청년\s*계층")
+    if is_youth and y:
+        m = re.search(r"1인\s+(" + AMT + r")원\s*이하\s*(\d{2,3})%", y)
+        r = {"label": "청년", "kind": "all", "size": 1,
+             "text": [clean(l) for l in y.split("\n") if re.search(r"월평균소득|퍼센트", l)][:4]}
+        if m:
+            r["amount"], r["pct"] = num(m.group(1)), int(m.group(2))
+        else:
+            r["unknown"] = True
+        extra = [clean(l) for l in y.split("\n") if re.search(r"해당\s*세대의?\s*\(|세대원인 경우|부모", l)]
+        if extra:
+            r["parents"] = " / ".join(extra[:2])
+        youth.append(r)
+    c = section(text, r"신혼부부")
+    if is_couple and c:
+        m = re.search(r"\n2인\s+(" + AMT + r")원\s*이하\s*(\d{2,3})%(?:\s+(" + AMT + r")원\s*이하\s*(\d{2,3})%)?", c)
+        r = {"label": "신혼부부", "kind": "all", "size": 2,
+             "text": [clean(l) for l in c.split("\n") if re.search(r"월평균소득|퍼센트", l)][:4]}
+        if m:
+            r["amount2"], r["pct"] = num(m.group(1)), int(m.group(2))
+            if m.group(3):
+                r["dualAmount2"], r["dualPct"] = num(m.group(3)), int(m.group(4))
+        else:
+            r["unknown"] = True
+        couple.append(r)
+    return youth, couple
+
+
 # ---------------------------------------------------------------- 소득 산정 방식
 METHODS = [
     (r"사회보장정보시스템", "사회보장정보시스템으로 공적 소득자료 조회"),
@@ -196,8 +242,15 @@ def methods(text):
 
 # ---------------------------------------------------------------- 주택형 면적
 def fnum(s):
-    m = re.search(r"\d+(?:\.\d+)?", s or "")
-    return float(m.group(0)) if m else None
+    m = re.search(r"\d+(?:\.\d+)?", (s or "").replace(",", ""))
+    return round(float(m.group(0)), 2) if m else None
+
+
+def grp_of(s):
+    s = (s or "").replace("\n", "")
+    if "청년" in s and "신혼" in s:
+        return ""
+    return "청년" if "청년" in s else "신혼부부" if "신혼" in s else s
 
 
 def units_from_tables(tables):
@@ -212,17 +265,21 @@ def units_from_tables(tables):
         tot = tot if tot is not None else next((i for i, h in enumerate(head) if "계약" in h and "전용" not in h), None)
         if ex is None or (co is None and tot is None):
             continue
-        g, ty, sp, ge = ix(r"공급\s*유형|구\s*분"), ix(r"타입|주택형|형별"), ix(r"특별"), ix(r"일반")
-        group = None
+        g, ty, sp, ge = ix(r"공급\s*유형|공급\s*대상|구\s*분"), ix(r"타입|주택형|형별"), ix(r"특별"), ix(r"일반")
+        group, mine = None, []
         for r in t[2:]:
-            r = [(c or "").replace("\n", "") for c in r] + [""] * len(head)
+            r = [(c or "").replace("\n", " ").strip() for c in r] + [""] * len(head)
             if g is not None and r[g]:
                 group = r[g]
             e = fnum(r[ex])
             if not e or e > 200:
+                # 같은 주택형의 다른 공급대상 줄(면적 칸이 비어 있음)
+                if g is not None and r[g] and mine and not (ty is not None and r[ty]):
+                    u = dict(mine[-1], group=grp_of(r[g]))
+                    mine.append(u)
+                    units.append(u)
                 continue
-            u = {"group": "청년" if group and "청년" in group else "신혼부부" if group and "신혼" in group else (group or ""),
-                 "type": r[ty] if ty is not None else "", "excl": e}
+            u = {"group": grp_of(group), "type": r[ty] if ty is not None else "", "excl": e}
             if co is not None and fnum(r[co]):
                 u["supply"] = round(e + fnum(r[co]), 2)
             if tot is not None and fnum(r[tot]):
@@ -230,25 +287,29 @@ def units_from_tables(tables):
             for k, i in (("special", sp), ("general", ge)):
                 if i is not None:
                     u[k] = int(fnum(r[i]) or 0)
+            mine.append(u)
             units.append(u)
     if units:
         return units
     # 면적 표가 없으면 '41.21㎡ (52타입)' 칸이 있는 표(임대조건 표 등)에서 전용면적만 모은다
     seen = set()
     for t in tables:
-        grp = ""
+        grp, kind = "", ""
         for r in t or []:
             cells = [(c or "").replace("\n", "") for c in r]
+            if cells and re.match(r"\s*(합|소)\s*계", cells[0]):
+                continue
             grp = next((c for c in cells[:2] if re.search(r"청년|신혼", c)), grp)
-            area = next((re.match(r"(\d+\.\d+)㎡\s*\(([^)]+)\)", c) for c in cells if re.match(r"\d+\.\d+㎡\s*\(", c)), None)
+            area = next((re.match(r"(\d+\.\d+)\s*(?:㎡|m2)?\s*\(([^)]+)\)", c) for c in cells
+                         if re.match(r"\d+\.\d+\s*(?:㎡|m2)?\s*\(", c)), None)
             if not area:
                 continue
-            kind = next((c[:2] for c in cells if c in ("특별", "일반", "특별공급", "일반공급")), "")
+            kind = next((("특별" if "특별" in c else "일반") for c in cells if re.fullmatch(r"(청년|신혼부부|청년또는신혼부부)?(특별|일반)(공급)?", c)), kind if not cells[0] else "")
             key = (area.group(2), kind)
             if key in seen:
                 continue
             seen.add(key)
-            u = {"group": "청년" if "청년" in grp else "신혼부부" if "신혼" in grp else "", "type": area.group(2),
+            u = {"group": grp_of(grp), "type": area.group(2),
                  "excl": float(area.group(1))}
             if kind:
                 u["special" if kind.startswith("특별") else "general"] = 1
