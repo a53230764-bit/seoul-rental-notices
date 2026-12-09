@@ -139,7 +139,7 @@ def soco_rules(text, rk):
         if c:
             couple.append(rule_from(c, name, kind, 2))
     if youth or couple:
-        return youth, couple
+        return general_free(text, youth, couple)
     # 추가모집 공고: 자격 구간 없이 '그 외 신청자격은 최초 모집공고를 따름'과 소득 순위표만 있는 경우가 많다
     follow = (re.search(r"그\s*외\s*신청\s*자격[^\n]*", text)
               or re.search(r"[^\n]*최초\s*모집\s*공고[^\n]*따름[^\n]*", text))
@@ -153,6 +153,25 @@ def soco_rules(text, rk):
         for lst in (youth, couple):
             lst.append({"label": "일반공급", "kind": "general", "unknown": True,
                         "text": [note or "일반공급 소득 기준을 공고문에서 찾지 못함"]})
+    return general_free(text, youth, couple)
+
+
+GEN_FREE = [r"[“\"]?일반\s*공급[”\"]?\s*은[^.。]{0,120}?소득\s*[·ㆍ,]?\s*(?:및\s*자산\s*,?\s*)?지역\s*요건\s*없",
+            r"일반\s*공급\s*신청\s*자격.{0,700}?소득\s*및\s*자산\s*,?\s*지역\s*요건\s*없음"]
+
+
+def general_free(text, youth, couple):
+    """예전 형식 공고문: '일반공급은 ... 소득·지역요건 없으며' 또는 일반공급 신청자격의 '④ 소득 및 자산, 지역 요건 없음'."""
+    flat = re.sub(r"\s+", " ", text)
+    m = next((m for p in GEN_FREE for m in [re.search(p, flat)] if m), None)
+    if not m:
+        return youth, couple
+    q = clean(m.group(0))
+    q = q if len(q) <= 160 else q[:60] + " … " + q[-80:]
+    for lst in (youth, couple):
+        for i, r in enumerate(lst):
+            if r.get("kind") == "general" and r.get("unknown"):
+                lst[i] = {"label": "일반공급", "kind": "general", "noLimit": True, "size": r.get("size"), "text": [q]}
     return youth, couple
 
 
