@@ -393,8 +393,41 @@ def living(text):
     return out
 
 
+# ---------------------------------------------------------------- 임대조건·입주 시기·임대 기간
+def sentences(text):
+    flat = re.sub(r"\s*\n\s*", " ", text)
+    return [x.strip(" -•※*◯○") for x in re.split(
+        r"(?<=다\.)\s+|\s(?=[※•■◯○])|\s(?=-\s)|\s(?=[①-⑳])|(?<=니다)\s", flat)]
+
+
+def terms(text, tables):
+    """공고문에서 입주 시기, 임대 기간 문장과 임대조건(보증금·임대료) 표를 그대로 뽑는다."""
+    sents = sentences(text)
+    pick = lambda pat, n: list(dict.fromkeys(x for x in sents if 6 <= len(x) <= 200 and re.search(pat, x)))[:n]
+    out = {
+        "movein": pick(r"입주\s*지정\s*기간\s*(\(예정\))?\s*[:：]|입주\s*(예정|개시)\s*(일|시기)?\s*[:：]|\(입주지정기간\)", 2),
+        "term": pick(r"임대차\s*계약\s*기간은|최장\s*\d+\s*년|최대\s*거주\s*기간은", 3),
+        "rentTables": [],
+    }
+    for t in tables:
+        if not t or len(t) < 3:
+            continue
+        head = " ".join((c or "") for r in t[:2] for c in r)
+        if "보증금" in head and ("임대료" in head or "월" in head) and len(t[0]) <= 20:
+            rows = [[(c or "").replace("\n", " ").strip() for c in r] for r in t]
+            if any(re.search(r"\d{1,3},\d{3}", c) for r in rows[2:] for c in r):
+                out["rentTables"].append(rows[:16])
+        if len(out["rentTables"]) >= 3:
+            break
+    flat = re.sub(r"\s+", " ", text)
+    m = re.search(r"(?:보증금|임대료|임대조건)[^.]{0,60}?단위\s*[:：]\s*(천원|만원|원)\b", flat)
+    if m and out["rentTables"]:
+        out["unit"] = m.group(1)
+    return out
+
+
 # ---------------------------------------------------------------- 전체
-VERSION = 2  # 읽는 항목이 늘면 올린다: 이전에 읽은 공고문도 다시 읽는다
+VERSION = 3  # 읽는 항목이 늘면 올린다: 이전에 읽은 공고문도 다시 읽는다
 
 
 def parse(text, tables, src, is_youth=True, is_couple=True):
@@ -408,6 +441,7 @@ def parse(text, tables, src, is_youth=True, is_couple=True):
     c = {"v": VERSION, "table": table, "tableNote": note, "ranks": rk, "youth": youth, "couple": couple,
          "method": meth, "basis": basis, "units": units_from_tables(tables)}
     c["living"] = living(text)
+    c["terms"] = terms(text, tables)
     c["single"] = bool(re.search(r"미혼", text))
     c["engaged"] = bool(re.search(r"예비\s*신혼부부", text))
     m = re.search(r"모집\s*공고일[^\n]{0,8}?\(?(\d{4}\.\s*\d{1,2}\.\s*\d{1,2})", text)
