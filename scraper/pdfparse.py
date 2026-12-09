@@ -253,6 +253,10 @@ def grp_of(s):
     return "청년" if "청년" in s else "신혼부부" if "신혼" in s else s
 
 
+# '41.21㎡(52타입)' 또는 '18.13(18A TYPE)' 처럼 면적과 타입이 함께 적힌 칸 (날짜 '12.3(목)'은 제외)
+AREA = re.compile(r"(\d+\.\d+)\s*(?:(?:㎡|m2)\s*\(([^)]+)\)|\(([^)]*(?:TYPE|type|타입|형)[^)]*)\))")
+
+
 def units_from_tables(tables):
     units = []
     for t in tables:
@@ -302,16 +306,15 @@ def units_from_tables(tables):
             if cells and re.match(r"\s*(합|소)\s*계", cells[0]):
                 continue
             grp = next((c for c in cells[:2] if re.search(r"청년|신혼", c)), grp)
-            area = next((re.match(r"(\d+\.\d+)\s*(?:㎡|m2)?\s*\(([^)]+)\)", c) for c in cells
-                         if re.match(r"\d+\.\d+\s*(?:㎡|m2)?\s*\(", c)), None)
+            area = next((m for m in (AREA.match(c) for c in cells) if m), None)
             if not area:
                 continue
             kind = next((("특별" if "특별" in c else "일반") for c in cells if re.fullmatch(r"(청년|신혼부부|청년또는신혼부부)?(특별|일반)(공급)?", c)), kind if not cells[0] else "")
-            key = (area.group(2), kind)
+            key = (area.group(2) or area.group(3), kind)
             if key in seen:
                 continue
             seen.add(key)
-            u = {"group": grp_of(grp), "type": area.group(2),
+            u = {"group": grp_of(grp), "type": area.group(2) or area.group(3),
                  "excl": float(area.group(1))}
             if kind:
                 u["special" if kind.startswith("특별") else "general"] = 1
