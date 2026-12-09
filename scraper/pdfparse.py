@@ -269,6 +269,8 @@ def units_from_tables(tables):
         group, mine = None, []
         for r in t[2:]:
             r = [(c or "").replace("\n", " ").strip() for c in r] + [""] * len(head)
+            if any(re.match(r"(합|소)\s*계", c) for c in r[:3]):
+                continue
             if g is not None and r[g]:
                 group = r[g]
             e = fnum(r[ex])
