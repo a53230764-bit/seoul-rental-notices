@@ -171,6 +171,14 @@ h4{margin:18px 0 6px;font-size:16px}
 .btn.alt{background:var(--chip);color:var(--ink)}
 .note{font-size:13px;color:var(--mute);margin-top:14px}
 @media(max-width:600px){.stats{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}.item{grid-template-columns:62px minmax(0,1fr) 44px;gap:10px}.dd b{font-size:24px}.kv{grid-template-columns:6em minmax(0,1fr)}}
+.me summary{list-style:none}
+.me summary::-webkit-details-marker{display:none}
+.me .tog{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);font-size:13px;font-weight:600;color:#fff}
+.me .tog::before{content:"열기"}
+.me[open] .tog::before{content:"접기"}
+.me .tog i{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+.me[open] .tog i{transform:translateY(2px) rotate(-135deg)}
+.me summary:hover .tog{background:rgba(255,255,255,.1)}
 </style>
 </head>
 <body>
@@ -178,7 +186,7 @@ h4{margin:18px 0 6px;font-size:16px}
   <div class="titlerow"><h1>서울 임대주택 공고판</h1><button class="favbtn" id="favOnly" aria-pressed="false">★ 관심 공고 <b class="num" id="favN">0</b></button></div>
   <p class="upd" id="upd">불러오는 중</p>
   <div class="stats" id="stats"></div>
-  <details class="me" id="me"><summary>소득·면적 입력 <small id="meSum"></small></summary>
+  <details class="me" id="me"><summary><span style="white-space:nowrap;flex:none">소득·면적 입력</span> <small id="meSum"></small><span class="tog" aria-hidden="true"><i></i></span></summary>
     <div class="mef">
       <label>A 최근 보수월액 (원)<input id="payA" type="text" inputmode="numeric" placeholder="예: 3,245,000"></label>
       <label>A 2025년 총급여 (원)<input id="grossA" type="text" inputmode="numeric" placeholder="예: 48,620,000"></label>
