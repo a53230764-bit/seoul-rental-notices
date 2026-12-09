@@ -396,7 +396,7 @@ def criteria(items, prev_items):
                 it["crit"] = old[it["id"]]
             continue
         key = files if isinstance(files, str) else ",".join(f for f, _ in files)
-        if old.get(it["id"], {}).get("key") == key:
+        if old.get(it["id"], {}).get("key") == key and old[it["id"]].get("v") == pdfparse.VERSION:
             it["crit"] = old[it["id"]]
             continue
         if new >= MAX_NEW_DOCS:
