@@ -101,6 +101,7 @@ main{padding:8px max(5vw,16px) 40px}
 .mef{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:0 0 12px}
 .mef label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--lime)}
 .mef input,.mef select{min-height:42px;border-radius:9px;border:0;padding:0 10px;font:inherit;font-size:16px;background:#fff;color:#14201c;width:100%}
+.mef .wide{grid-column:span 2}
 .mehint{font-size:13px;color:var(--lime);margin:0 0 12px}
 @media(max-width:600px){.mef{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .jb{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px}
@@ -162,12 +163,14 @@ h4{margin:18px 0 6px;font-size:16px}
   <div class="stats" id="stats"></div>
   <details class="me" id="me"><summary>내 조건 <small id="meSum"></small></summary>
     <div class="mef">
-      <label>A 세전 월소득 (만원)<input id="incA" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 320"></label>
-      <label>B 세전 월소득 (만원)<input id="incB" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 380"></label>
-      <label>면적 기준<select id="basis"><option value="supply">공급면적 (전용+주거공용)</option><option value="contract">계약면적 (주차장 등 포함)</option></select></label>
+      <label>A 최근 보수월액 (만원)<input id="payA" type="number" inputmode="numeric" min="0" step="1" placeholder="건강보험 기준"></label>
+      <label>A 2025년 총급여 (만원)<input id="grossA" type="number" inputmode="numeric" min="0" step="1" placeholder="원천징수영수증"></label>
+      <label>B 최근 보수월액 (만원)<input id="payB" type="number" inputmode="numeric" min="0" step="1" placeholder="건강보험 기준"></label>
+      <label>B 2025년 총급여 (만원)<input id="grossB" type="number" inputmode="numeric" min="0" step="1" placeholder="원천징수영수증"></label>
+      <label class="wide">면적 기준<select id="basis"><option value="supply">공급면적 (전용+주거공용)</option><option value="contract">계약면적 (주차장 등 포함)</option></select></label>
       <label>이 면적 초과 (㎡)<input id="thr" type="number" inputmode="decimal" min="0" step="0.01"></label>
     </div>
-    <p class="mehint">소득은 이 기기에만 저장되고 어디에도 보내지 않아요. 조건 A는 A·B 중 한 명이 미혼 청년 1인으로, 조건 B는 두 사람이 예비신혼부부로 신청하는 경우예요.</p>
+    <p class="mehint">소득은 이 기기에만 저장되고 어디에도 보내지 않아요. LH 공고는 보수월액, 청년안심주택은 총급여÷12로 비교하고, 공고문에 방식이 없으면 둘 중 큰 값으로 비교해요. 조건 A는 A·B 중 한 명이 미혼 청년 1인으로, 조건 B는 두 사람이 예비신혼부부로 신청하는 경우예요.</p>
   </details>
   <div class="filters">
     <div class="frow"><span class="flab">내 조건</span><div class="row" id="fMe"></div></div>
@@ -220,7 +223,15 @@ const types=['전체','행복주택','매입임대','청년안심(공공)','청�
 const whos=['전체','청년','신혼부부','일반'];
 const mes=['전체','A 또는 B 충족','A 청년 1인','B 예비신혼','13평 초과','추가 확인 필요'];
 // ---- 내 조건 판정 (공고문에서 읽은 기준만 사용, 모르는 것은 '추가 확인 필요')
-const me=Object.assign({a:'',b:'',basis:'supply',thr:42.98},store.get('rent-me',{}));
+const me=Object.assign({payA:'',grossA:'',payB:'',grossB:'',basis:'supply',thr:42.98},store.get('rent-me',{}));
+if(me.a&&!me.payA)me.payA=me.a;if(me.b&&!me.payB)me.payB=me.b;delete me.a;delete me.b;
+// 공고문의 소득 산정 방식에 맞는 소득을 고른다: 공적자료 조회(보수월액) / 원천징수영수증(총급여÷12) / 모르면 큰 값
+function incomeOf(p,it){const pay=won(me['pay'+p]),g=won(me['gross'+p]),gm=g==null?null:Math.round(g/12);
+  const m=((it.crit||{}).method||[]).join(' ');
+  if(/보수월액|사회보장/.test(m))return{v:pay,how:'보수월액'};
+  if(/원천징수/.test(m))return{v:gm,how:'총급여÷12'};
+  if(pay==null&&gm==null)return{v:null,how:''};
+  return (pay??-1)>=(gm??-1)?{v:pay,how:'보수월액 (큰 값)'}:{v:gm,how:'총급여÷12 (큰 값)'}}
 const won=v=>v===''||v==null||isNaN(+v)?null:Math.round(+v*10000);
 const man=n=>n==null?'':(Math.round(n/1000)/10).toLocaleString('ko-KR')+'만원';
 const py=m=>(m/3.3058).toFixed(1);
@@ -243,8 +254,8 @@ function limitOf(r,c,size,dual){
   return{st:'check',label:pct?`${pct}% 금액표를 공고문에서 찾지 못함`:'공고문에서 기준을 확인하지 못함'}}
 function cmp(lim,x){if(lim.st!=='lim')return lim.st;if(x==null)return'check';return x<=lim.v?'ok':'no'}
 function judge(it){
-  const c=it.crit,A=won(me.a),B=won(me.b);
-  const out={A:{st:'no',who:[],why:[],rows:[]},B:{st:'no',why:[],rows:[]},area:'no'};
+  const c=it.crit,IA=incomeOf('A',it),IB=incomeOf('B',it),A=IA.v,B=IB.v;
+  const out={A:{st:'no',who:[],why:[],rows:[]},B:{st:'no',why:[],rows:[]},area:'no',IA,IB};
   if(!c){
     out.A.st=it.who.includes('청년')?'check':'no';out.B.st=it.who.includes('신혼부부')?'check':'no';
     const w=it.src==='SH'||it.src==='청약홈'?'이 기관 공고문은 아직 자동으로 읽지 못해요':'공고문 파일을 읽지 못했어요';
@@ -266,7 +277,7 @@ function judge(it){
         if(st==='ok'){if(sa==='ok'&&!out.A.who.includes('A'))out.A.who.push('A');if(sb==='ok'&&!out.A.who.includes('B'))out.A.who.push('B')}})});
     if(!units.length)out.A.why.push('주택형별 면적을 공고문에서 찾지 못함');
     else if(out.A.rows.length&&out.A.rows.every(x=>x.ar==='no'))out.A.why.push('청년 주택형이 모두 기준 면적 이하');
-    if(A==null&&B==null)out.A.why.push('A·B 소득을 입력하면 판정해요')}
+    if(A==null&&B==null)out.A.why.push(IA.how?`A·B ${IA.how}을 입력하면 판정해요`:'A·B 소득을 입력하면 판정해요')}
   // 조건 B: 예비신혼부부 (두 사람 합산, 2인 가구)
   const cr=c.couple||[];
   if(!cr.length){out.B.st=it.src==='LH'&&!/신혼/.test(it.title)&&it.type!=='행복주택'?'no':'check';out.B.why.push(out.B.st==='no'?'신혼부부 유형 모집 없음':'신혼부부 소득 기준을 공고문에서 찾지 못함')}
@@ -280,7 +291,7 @@ function judge(it){
     if(!c.engaged)out.B.why.push('예비신혼부부 신청 가능 여부를 공고문에서 확인하지 못함');
     if(!units.length)out.B.why.push('주택형별 면적을 공고문에서 찾지 못함');
     else if(out.B.rows.length&&out.B.rows.every(x=>x.ar==='no'))out.B.why.push('신혼부부 주택형이 모두 기준 면적 이하');
-    if(sum==null)out.B.why.push('A·B 소득을 모두 입력하면 판정해요')}
+    if(sum==null)out.B.why.push(IA.how?`A·B ${IA.how}을 모두 입력하면 판정해요`:'A·B 소득을 모두 입력하면 판정해요')}
   return out}
 const JL={ok:'충족',check:'추가 확인 필요',no:'해당 없음'};
 const jbadge=(k,j)=>`<span class="jb ${j.st}">${k} ${j.st==='ok'&&j.who?j.who.join('·')+' 가능':JL[j.st]}</span>`;
@@ -294,10 +305,10 @@ function unitRow(u,isHit){return `<tr class="${isHit?'hit':''}"><td>${esc(u.grou
 function ruleHtml(r,c){return `<div class="rule"><b>${esc(r.label)} · ${esc(r.noLimit?'소득 제한 없음':r.unknown?'추가 확인 필요':(r.pct?r.pct+'% 이하':'')+(r.dualPct?` (맞벌이 ${r.dualPct}% 이하)`:'')+(r.amount?` · 1인 ${man(r.amount)}`:''))}</b>${(r.text||[]).filter(t=>!(r.parents||'').includes(t)).map(t=>`<q>“${esc(t)}”</q>`).join('')}${r.parents?`<div class="pf">추가 소득 심사: ${esc(r.parents)}</div>`:''}</div>`}
 function judgeHtml(it){const c=it.crit,j=judge(it);const pst=s=>({ok:'충족',no:'초과',check:'확인 필요'}[s]);
   const aLine=j.A.rows.length?[...new Map(j.A.rows.map(x=>[x.r.label+x.lim.label,x])).values()].map(x=>`${esc(x.r.label)}: ${esc(x.lim.label)}${x.lim.st==='lim'?` → A ${pst(x.sa)}, B ${pst(x.sb)}`:''}`).join('<br>'):'';
-  const bLine=j.B.rows.length?[...new Map(j.B.rows.map(x=>[x.r.label+x.lim.label,x])).values()].map(x=>`${esc(x.r.label)}: ${esc(x.lim.label)}${x.lim.st==='lim'?` → 합산 ${man(won(me.a)+won(me.b))} ${pst(x.si)}`:''}`).join('<br>'):'';
+  const bLine=j.B.rows.length?[...new Map(j.B.rows.map(x=>[x.r.label+x.lim.label,x])).values()].map(x=>`${esc(x.r.label)}: ${esc(x.lim.label)}${x.lim.st==='lim'?` → 합산 ${man((j.IA.v||0)+(j.IB.v||0))} ${pst(x.si)}`:''}`).join('<br>'):'';
   const par=(c&&c.youth||[]).filter(r=>r.parents);
   let h=`<section class="judge"><h4>내 조건 판정</h4><div class="res">
-   <div><span>${jbadge('A 청년 1인',j.A)}</span><span class="why">미혼 청년 1인 신청${aLine?'<br>'+aLine:''}${j.A.why.length?'<br>'+j.A.why.map(esc).join(' · '):''}${par.length?'<br><b>부모·세대 소득 조건 있음</b>':''}</span></div>
+   <div><span>${jbadge('A 청년 1인',j.A)}</span><span class="why">미혼 청년 1인 신청${j.IA.how?` · 비교 소득: ${esc(j.IA.how.replace(' (큰 값)',''))}${/큰 값/.test(j.IA.how)?' (방식 미기재, 큰 값)':''} (A ${man(j.IA.v)}${j.IB.v!=null?`, B ${man(j.IB.v)}`:''})`:''}${aLine?'<br>'+aLine:''}${j.A.why.length?'<br>'+j.A.why.map(esc).join(' · '):''}${par.length?'<br><b>부모·세대 소득 조건 있음</b>':''}</span></div>
    <div><span>${jbadge('B 예비신혼',j.B)}</span><span class="why">예비신혼부부 합산${bLine?'<br>'+bLine:''}${j.B.why.length?'<br>'+j.B.why.map(esc).join(' · '):''}</span></div></div>`;
   if(c){const thr=+me.thr||42.98;
     if(c.units&&c.units.length)h+=`<b>주택형 면적 (㎡)</b> <span class="why">${me.basis==='supply'?'공급면적':'계약면적'} ${thr}㎡(${py(thr)}평) 초과 기준</span>${c.unitTotal>c.units.length?`<p class="why">공급 주택 ${c.unitTotal}호 중 면적이 큰 순으로 묶어 보여줘요</p>`:''}<table class="ut"><tr><th>주택형</th><th>전용</th><th>공급</th><th>계약</th><th>판정</th></tr>${c.units.map(u=>unitRow(u,areaOf(u)==='ok')).join('')}</table>`;
@@ -436,11 +447,11 @@ document.getElementById('q').addEventListener('input',render);
 const u=pd(D.updated);document.getElementById('upd').textContent=`마지막 업데이트 ${u.getMonth()+1}월 ${u.getDate()}일 ${String(u.getHours()).padStart(2,'0')}:${String(u.getMinutes()).padStart(2,'0')} · LH · SH · 청년안심주택 · 청약홈에서 매일 아침 자동 수집`;
 const bad=Object.entries(D.sources||{}).filter(([k,v])=>!v.ok).map(([k])=>k);
 if(bad.length)document.getElementById('upd').textContent+=` · ${bad.join(', ')}은 이번에 못 읽어 이전 정보 표시`;
-const iA=document.getElementById('incA'),iB=document.getElementById('incB'),iBs=document.getElementById('basis'),iT=document.getElementById('thr');
-iA.value=me.a;iB.value=me.b;iBs.value=me.basis;iT.value=me.thr;
-const meSum=()=>{document.getElementById('meSum').textContent=`A ${me.a||'?'}만 · B ${me.b||'?'}만 · ${me.basis==='supply'?'공급':'계약'} ${me.thr}㎡ 초과`};meSum();
-if(me.a===''&&me.b==='')document.getElementById('me').open=true;
-[iA,iB,iBs,iT].forEach(el=>el.addEventListener('input',()=>{me.a=iA.value;me.b=iB.value;me.basis=iBs.value;me.thr=iT.value||42.98;store.set('rent-me',me);meSum();render()}));
+const KEYS=['payA','grossA','payB','grossB','basis','thr'],el=k=>document.getElementById(k);
+KEYS.forEach(k=>el(k).value=me[k]);
+const meSum=()=>{const n=['payA','grossA','payB','grossB'].filter(k=>me[k]!=='').length;document.getElementById('meSum').textContent=`소득 ${n}/4칸 입력 · ${me.basis==='supply'?'공급':'계약'} ${me.thr}㎡ 초과`};meSum();
+if(['payA','grossA','payB','grossB'].every(k=>me[k]===''))document.getElementById('me').open=true;
+KEYS.forEach(k=>el(k).addEventListener('input',()=>{KEYS.forEach(x=>me[x]=el(x).value);me.thr=me.thr||42.98;store.set('rent-me',me);meSum();render()}));
 if(typeof firstVisit!=='undefined')document.getElementById('upd').textContent+=' · 내일부터 새로 올라온 공고에 NEW가 붙어요';
 render();
 })();
