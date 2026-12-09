@@ -1,9 +1,10 @@
 {
- "updated": "2026-12-09T14:13",
+ "updated": "2026-12-09T14:29",
  "sources": {
   "LH": {
-   "ok": true,
-   "count": 7
+   "ok": false,
+   "error": "HTTPSConnectionPool(host='apply.lh.or.kr', port=443): Max retries exceeded with url: /lhapply/apply/wt/wrtanc/selectWrtancList.do (Caused by ConnectTimeoutError(<HTTPSConnection(host='apply.lh.or.kr',",
+   "kept": 6
   },
   "청년안심주택": {
    "ok": true,
