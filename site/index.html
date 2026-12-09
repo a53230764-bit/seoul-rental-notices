@@ -115,6 +115,7 @@ main{padding:8px max(5vw,16px) 40px}
 .judge .why{font-size:13px;color:var(--mute)}
 .ut{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}
 .ut th,.ut td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.tscroll .ut td{white-space:nowrap}
 .ut th:first-child,.ut td:first-child{text-align:left}
 .ut th{color:var(--mute);font-weight:500;font-size:13px}
 .ut .hit td{font-weight:700}
@@ -163,10 +164,10 @@ h4{margin:18px 0 6px;font-size:16px}
   <div class="stats" id="stats"></div>
   <details class="me" id="me"><summary>내 조건 <small id="meSum"></small></summary>
     <div class="mef">
-      <label>A 최근 보수월액 (만원)<input id="payA" type="number" inputmode="numeric" min="0" step="1" placeholder="건강보험 기준"></label>
-      <label>A 2025년 총급여 (만원)<input id="grossA" type="number" inputmode="numeric" min="0" step="1" placeholder="원천징수영수증"></label>
-      <label>B 최근 보수월액 (만원)<input id="payB" type="number" inputmode="numeric" min="0" step="1" placeholder="건강보험 기준"></label>
-      <label>B 2025년 총급여 (만원)<input id="grossB" type="number" inputmode="numeric" min="0" step="1" placeholder="원천징수영수증"></label>
+      <label>A 최근 보수월액 (원)<input id="payA" type="text" inputmode="numeric" placeholder="예: 3,245,000"></label>
+      <label>A 2025년 총급여 (원)<input id="grossA" type="text" inputmode="numeric" placeholder="예: 48,620,000"></label>
+      <label>B 최근 보수월액 (원)<input id="payB" type="text" inputmode="numeric" placeholder="예: 3,245,000"></label>
+      <label>B 2025년 총급여 (원)<input id="grossB" type="text" inputmode="numeric" placeholder="예: 48,620,000"></label>
       <label class="wide">면적 기준<select id="basis"><option value="supply">공급면적 (전용+주거공용)</option><option value="contract">계약면적 (주차장 등 포함)</option></select></label>
       <label>이 면적 초과 (㎡)<input id="thr" type="number" inputmode="decimal" min="0" step="0.01"></label>
     </div>
@@ -232,8 +233,9 @@ function incomeOf(p,it){const pay=won(me['pay'+p]),g=won(me['gross'+p]),gm=g==nu
   if(/원천징수/.test(m))return{v:gm,how:'총급여÷12'};
   if(pay==null&&gm==null)return{v:null,how:''};
   return (pay??-1)>=(gm??-1)?{v:pay,how:'보수월액 (큰 값)'}:{v:gm,how:'총급여÷12 (큰 값)'}}
-const won=v=>v===''||v==null||isNaN(+v)?null:Math.round(+v*10000);
-const man=n=>n==null?'':(Math.round(n/1000)/10).toLocaleString('ko-KR')+'만원';
+const won=v=>{const d=String(v??'').replace(/[^\d]/g,'');return d?+d:null};
+const man=n=>n==null?'':Math.round(n).toLocaleString('ko-KR')+'원';
+if(me.unit!=='won'){['payA','grossA','payB','grossB'].forEach(k=>{const n=won(me[k]);if(n!=null)me[k]=(n*10000).toLocaleString('ko-KR')});me.unit='won';store.set('rent-me',me)}
 const py=m=>(m/3.3058).toFixed(1);
 const RANK={ok:2,check:1,no:0};
 const worse=(a,b)=>RANK[a]<=RANK[b]?a:b,better=(a,b)=>RANK[a]>=RANK[b]?a:b;
@@ -315,7 +317,7 @@ function judgeHtml(it){const c=it.crit,j=judge(it);const pst=s=>({ok:'충족',no
     h+=(c.youth||[]).length?`<b>청년 소득 기준 (공고문)</b>${c.youth.map(r=>ruleHtml(r,c)).join('')}`:'';
     h+=(c.couple||[]).length?`<b>신혼부부 소득 기준 (공고문)</b>${c.couple.map(r=>ruleHtml(r,c)).join('')}`:'';
     const tb=Object.entries(c.table||{}).filter(([p,v])=>+p>=100).sort((a,b)=>a[0]-b[0]);
-    if(tb.length)h+=`<b>월평균소득 기준표</b> <span class="why">${esc(c.basis||'')}</span><table class="ut"><tr><th>구분</th>${tb[0][1].map((_,i)=>`<th>${i+1}인</th>`).join('')}</tr>${tb.map(([p,v])=>`<tr><td>${p}%</td>${v.map(x=>`<td class="num">${man(x)}</td>`).join('')}</tr>`).join('')}</table>${c.tableNote?`<p class="why">${esc(c.tableNote)}</p>`:''}`;
+    if(tb.length)h+=`<b>월평균소득 기준표</b> <span class="why">${esc(c.basis||'')}</span><div class="tscroll"><table class="ut"><tr><th>구분 (원)</th>${tb[0][1].map((_,i)=>`<th>${i+1}인</th>`).join('')}</tr>${tb.map(([p,v])=>`<tr><td>${p}%</td>${v.map(x=>`<td class="num">${x.toLocaleString('ko-KR')}</td>`).join('')}</tr>`).join('')}</table></div>${c.tableNote?`<p class="why">${esc(c.tableNote)}</p>`:''}`;
     if((c.method||[]).length)h+=`<b>소득 산정 방식</b><ul class="elig">${c.method.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`;
     h+=`<p class="why">출처: ${esc(c.file||'공고문')}${c.unitsFrom?', '+esc(c.unitsFrom):''}${c.noticeDate?` · 모집공고일 ${esc(c.noticeDate)}`:''}. 자녀가 없는 2인(예비부부) 기준으로 판정했어요.</p>`}
   return h+`</section>`}
@@ -451,6 +453,7 @@ const KEYS=['payA','grossA','payB','grossB','basis','thr'],el=k=>document.getEle
 KEYS.forEach(k=>el(k).value=me[k]);
 const meSum=()=>{const n=['payA','grossA','payB','grossB'].filter(k=>me[k]!=='').length;document.getElementById('meSum').textContent=`소득 ${n}/4칸 입력 · ${me.basis==='supply'?'공급':'계약'} ${me.thr}㎡ 초과`};meSum();
 if(['payA','grossA','payB','grossB'].every(k=>me[k]===''))document.getElementById('me').open=true;
+['payA','grossA','payB','grossB'].forEach(k=>el(k).addEventListener('blur',()=>{const n=won(el(k).value);el(k).value=n==null?'':n.toLocaleString('ko-KR');me[k]=el(k).value;store.set('rent-me',me)}));
 KEYS.forEach(k=>el(k).addEventListener('input',()=>{KEYS.forEach(x=>me[x]=el(x).value);me.thr=me.thr||42.98;store.set('rent-me',me);meSum();render()}));
 if(typeof firstVisit!=='undefined')document.getElementById('upd').textContent+=' · 내일부터 새로 올라온 공고에 NEW가 붙어요';
 render();
