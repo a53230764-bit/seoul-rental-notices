@@ -449,7 +449,7 @@ def terms(text, tables):
 
 
 # ---------------------------------------------------------------- 전체
-VERSION = 4  # 읽는 항목이 늘면 올린다: 이전에 읽은 공고문도 다시 읽는다
+VERSION = 5  # 읽는 항목이 늘면 올린다: 이전에 읽은 공고문도 다시 읽는다
 
 
 def parse(text, tables, src, is_youth=True, is_couple=True):

@@ -542,6 +542,18 @@ def merge_first(c, f, first):
     if not c.get("units") and f.get("units"):
         c["units"] = f["units"]
         filled.append("units")
+    else:
+        got = False
+        for u in c.get("units") or []:
+            if u.get("supply") or not u.get("excl"):
+                continue
+            m = next((x for x in f.get("units") or [] if x.get("supply") and x.get("excl")
+                      and abs(float(x["excl"]) - float(u["excl"])) <= 0.06), None)
+            if m:
+                u["supply"], u["contract"], u["areaFrom"] = m.get("supply"), m.get("contract"), "first"
+                got = True
+        if got:
+            filled.append("area")
     if not c.get("table") and f.get("table"):
         for k in ("table", "tableNote", "ranks", "basis"):
             c[k] = f.get(k)
@@ -643,6 +655,27 @@ def criteria(items, prev_items):
             print(f"  공고문 {it['id']}: 주택형 {len(c['units'])}, 청년 규칙 {len(c['youth'])}, 신혼 규칙 {len(c['couple'])}")
         except Exception as e:
             print(f"  공고문 읽기 실패 {it['id']}: {e}", file=sys.stderr)
+    latest_table(items)
+
+
+def latest_table(items):
+    """청년안심 공고문에 월평균소득 금액표가 없으면(또는 최초 공고의 예전 표뿐이면) 가장 최근 공고의 표를 쓴다."""
+    own = [i for i in items if i["src"] == "청년안심주택" and (i.get("crit") or {}).get("table")
+           and "table" not in (i["crit"].get("fromFirst") or []) and not i["crit"].get("tableFrom")]
+    if not own:
+        return
+    best = max(own, key=lambda i: (i["crit"].get("noticeDate") or "", i.get("posted") or ""))
+    b = best["crit"]
+    for it in items:
+        c = it.get("crit")
+        if it["src"] != "청년안심주택" or not c or it is best:
+            continue
+        if c.get("table") and "table" not in (c.get("fromFirst") or []) and not c.get("tableFrom"):
+            continue
+        c["table"], c["tableNote"], c["basis"] = b["table"], b.get("tableNote"), b.get("basis")
+        c["tableFrom"] = {"title": best["title"], "date": b.get("noticeDate") or best.get("posted")}
+        if "table" in (c.get("fromFirst") or []):
+            c["fromFirst"].remove("table")
 
 
 # ---------------------------------------------------------------- 합치기
