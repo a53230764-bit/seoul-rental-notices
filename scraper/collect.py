@@ -5,6 +5,7 @@
 한 기관이 실패하면 그 기관은 이전 데이터를 그대로 유지한다.
 """
 import json
+import os
 import re
 import sys
 import time
@@ -420,6 +421,10 @@ def criteria(items, prev_items):
             if not data or data[:4] != b"%PDF":
                 continue
             text, tables = pdfparse.read_pdf(data)
+            if os.environ.get("CRIT_DUMP"):  # 점검용: 읽은 글자와 표를 파일로 남긴다
+                Path(os.environ["CRIT_DUMP"]).mkdir(exist_ok=True)
+                Path(os.environ["CRIT_DUMP"], f"{it['id']}.txt").write_text(
+                    text + "\n" + "\n".join("TABLE " + json.dumps(t, ensure_ascii=False) for t in tables), "utf-8")
             c = pdfparse.parse(text, tables, it["src"], youth, couple)
             if not c["units"]:
                 for rows in sheets:
