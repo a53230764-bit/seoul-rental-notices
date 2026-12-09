@@ -732,10 +732,12 @@ def _debug_first():
             continue
         flat = re.sub(r"\s+", " ", text)
         print("DBG ====", it["id"], f["title"], f["posted"])
-        for m in list(re.finditer(r"일반\s*공급", flat))[:4]:
-            print("DBG gen:", flat[max(0, m.start() - 80): m.start() + 320])
-        for m in list(re.finditer(r"소득\s*(및\s*자산|기준|요건)", flat))[:3]:
-            print("DBG inc:", flat[max(0, m.start() - 80): m.start() + 240])
+        for m in list(re.finditer(r"신청\s*자격", flat))[:8]:
+            print("DBG sj:", flat[max(0, m.start() - 60): m.start() + 200])
+        for m in list(re.finditer(r"일반\s*공급[^.]{0,40}?(자격|청년|신혼)", flat))[:6]:
+            print("DBG gq:", flat[max(0, m.start() - 40): m.start() + 500])
+        for m in list(re.finditer(r"(소득|자산)[^.]{0,30}?(없음|무관|미적용|제한\s*없)", flat))[:4]:
+            print("DBG nl:", flat[max(0, m.start() - 200): m.start() + 120])
         for t in tables:
             head = json.dumps(t[:3], ensure_ascii=False)
             if "공급" in head and ("전용" in head or "주거" in head):
