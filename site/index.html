@@ -149,6 +149,10 @@ footer{color:var(--mute);font-size:13px;padding:0 max(5vw,16px) 40px}
 @media(prefers-reduced-motion:reduce){#panel{animation:none}}
 #close{float:right;width:44px;height:44px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);font-size:20px;cursor:pointer}
 #panel h2{font-size:clamp(22px,4.5vw,28px);line-height:1.2;margin:4px 0 10px;text-wrap:balance}
+.kv q.src{display:block;quotes:none;background:var(--chip);border-radius:8px;padding:6px 8px;margin:4px 0;font-size:14px}.kv q.src small,.kv .sub{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.rt{margin:6px 0}.rt table{border-collapse:collapse;font-size:12px}.rt th,.rt td{border:1px solid var(--line);padding:3px 6px;white-space:nowrap}.rt th{background:var(--chip);white-space:normal;min-width:4em;max-width:9em;font-weight:600}
+.docs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.doc{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:inherit;font-size:14px;word-break:break-all}
+.plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:6px 0}.plans a{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit;font-size:12px}.plans img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}.imgx{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border:1px dashed var(--line);border-radius:8px}
 .kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;margin:14px 0;font-size:15px}
 .kv dt{color:var(--mute)}.kv dd{margin:0}
 .tl{list-style:none;padding:0;margin:8px 0 16px;border-left:3px solid var(--g);padding-left:14px}
@@ -450,11 +454,30 @@ function open(id){const it=D.items.find(x=>x.id===id);if(!it)return;const s=stat
   <h2 id="sTitle">${esc(it.title)}</h2>
   ${judgeHtml(it)}
   <h4>일정</h4><ul class="tl">${tl.map(([a,b,c])=>`<li class="${c}"><b>${esc(a)}</b><span class="num">${esc(b)}</span></li>`).join('')}</ul>
-  <dl class="kv"><dt>주택 유형</dt><dd>${esc(it.type)}</dd><dt>신청 대상</dt><dd>${esc(it.who.join(', '))}</dd><dt>공급 기관</dt><dd>${esc(it.src)}</dd><dt>위치</dt><dd>${esc(it.place)}${addr(it)?`<br><a href="https://map.kakao.com/link/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">카카오맵</a> · <a href="https://map.naver.com/p/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">네이버지도</a>`:''}</dd><dt>공급 규모</dt><dd>${esc(it.supply)}</dd><dt>임대료·보증금</dt><dd>${esc(it.rent)}</dd><dt>입주 시기</dt><dd>${esc(mv(it.movein))}</dd><dt>임대 기간</dt><dd>${esc(it.term)}</dd><dt>신청처</dt><dd>${esc(it.apply)}</dd><dt>문의</dt><dd class="num">${esc(it.contact)}</dd></dl>
+  <dl class="kv"><dt>주택 유형</dt><dd>${esc(it.type)}</dd><dt>신청 대상</dt><dd>${esc(it.who.join(', '))}</dd><dt>공급 기관</dt><dd>${esc(it.src)}</dd><dt>위치</dt><dd>${esc(it.place)}${addr(it)?`<br><a href="https://map.kakao.com/link/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">카카오맵</a> · <a href="https://map.naver.com/p/search/${encodeURIComponent(addr(it))}" target="_blank" rel="noopener">네이버지도</a>`:''}</dd><dt>공급 규모</dt><dd>${esc(it.supply)}</dd><dt>임대료·보증금</dt><dd>${rentHtml(it)}</dd><dt>입주 시기</dt><dd>${termHtml(mv(it.movein),'movein',it)}</dd><dt>임대 기간</dt><dd>${termHtml(it.term,'term',it)}</dd><dt>신청처</dt><dd>${esc(it.apply)}</dd><dt>문의</dt><dd class="num">${esc(it.contact)}</dd></dl>
+  ${docsHtml(it)}${plansHtml(it)}
   <h4>신청 자격</h4><ul class="elig">${it.elig.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>
   <div class="btns"><a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">공고 원문 보기</a>${it.end||it.steps.length?`<button class="btn alt" data-ics="${esc(it.id)}">내 캘린더에 추가</button>`:''}<button class="btn alt" data-fav="${esc(it.id)}">${fav.has(it.id)?'★ 관심 해제':'☆ 관심 공고로'}</button></div>
   <p class="note">요약 정보입니다. 신청 전 공고문 원문으로 자격과 금액을 꼭 확인하세요.</p>`;
   document.getElementById('sheet').classList.add('on');document.getElementById('close').focus()}
+function refd(v){return !v||/공고문.{0,6}(참조|확인)/.test(v)}
+function T(it){return(it.crit&&it.crit.terms)||{}}
+function quote(x){return`<q class="src">“${esc(String(x).replace(/^[\s■□◯○●•※\-]+/,''))}”<small>공고문에서 읽은 문장</small></q>`}
+function termHtml(v,k,it){let t=T(it)[k];t=(Array.isArray(t)?t:[t]).filter(x=>x&&String(x).trim());if(!refd(v)||!t.length)return esc(v||'공고문 참조');return`${v&&v!=='공고문 참조'?esc(v)+'<br>':''}${t.map(quote).join('')}`}
+function wonR(a){if(a==null||isNaN(+a))return'';a=Math.round(+a/10000);const e=Math.floor(a/10000),m=a%10000;return(e?e+'억 ':'')+(m?m.toLocaleString('ko-KR')+'만':'')+'원'}
+function rentHtml(it){const t=T(it),h=it.home||{};let o='';
+  if(!refd(it.rent))o+=esc(it.rent);
+  const d=wonR(h.moneyDepositLow),r=wonR(h.moneyRentalLow);
+  if(d||r)o+=`${o?'<br>':''}<span class="hr">보증금 ${d||'확인 필요'}부터 · 월 임대료 ${r||'확인 필요'}부터</span><small class="sub">청년안심주택 단지 정보 페이지의 가장 낮은 금액이에요. 이번 공고 호실별 금액은 아래 표나 공고문으로 확인하세요.</small>`;
+  (t.rentTables||[]).forEach(tb=>{tb=tb.filter(r=>r.some(c=>c&&String(c).trim()));let g='';const top=tb[0].map(c=>(c&&String(c).trim())?(g=c):g),hn=tb.findIndex(r=>r.some(c=>/^[\d,.()+\-\s]*\d[\d,.()+\-\s]*$/.test(c||'')));const keep=tb[0].map((_,ci)=>tb.some(r=>r[ci]&&String(r[ci]).trim())&&!(/면적|공용|주차장|구조|난방/.test([top[ci],...tb.slice(1,hn<0?1:hn).map(r=>r[ci]||'')].join(' '))&&!/타입/.test(tb.map(r=>r[ci]||'').join(''))));tb=tb.filter(r=>r.some((c,ci)=>keep[ci]&&c&&String(c).trim()));let hd=true;o+=`<div class="tscroll rt"><table>${tb.map(row=>{if(hd&&row.some(c=>/^[\d,.()+\-\s]*\d[\d,.()+\-\s]*$/.test(c||'')))hd=false;return`<tr>${row.filter((_,ci)=>keep[ci]).map(c=>hd?`<th>${esc(c||'')}</th>`:`<td>${esc(c||'')}</td>`).join('')}</tr>`}).join('')}</table></div>`});
+  if((t.rentTables||[]).length)o+=`<small class="sub">공고문 표를 그대로 옮겼어요. 표가 넓으면 옆으로 밀어서 보세요.${t.unit?` 금액 단위: ${esc(t.unit)} (공고문 표기)`:' 금액 단위는 표 머리글을 확인하세요.'}</small>`;
+  if(!o)o=esc(it.rent||'공고문 참조');
+  if(refd(it.rent)&&!(t.rentTables||[]).length&&!(d||r))o+=`<br><small class="sub">공고문에서 금액 표를 찾지 못했어요. 아래 공고문 파일을 열어 확인해 주세요.</small>`;
+  return o}
+function docsHtml(it){const ds=it.docs||[],h=it.home;if(!ds.length&&!(h&&h.url))return'';
+  return`<h4>공고문·첨부파일</h4><div class="docs">${ds.map(d=>`<a class="doc" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">📄 ${esc(d.name)}</a>`).join('')}${h&&h.url?`<a class="doc" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">🏢 단지 정보 보기 (${esc(h.name||'')})</a>`:''}</div><p class="note">파일은 공급 기관 사이트에서 바로 내려받아요. 열리지 않으면 '공고 원문 보기'에서 받아 주세요.</p>`}
+function plansHtml(it){const ps=[...(it.plans||[]),...((it.home&&it.home.plans)||[])];if(!ps.length)return'';
+  return`<h4>평면도·조감도</h4><div class="plans">${ps.map(p=>`<a href="${esc(p.src)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(p.src)}" alt="${esc(p.label||p.kind||'평면도')}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'imgx',textContent:'이미지 열기'}))"><span>${esc([p.kind,p.label].filter(Boolean).join(' · '))}</span></a>`).join('')}</div><p class="note">공급 기관 사이트에 올라온 이미지예요. 누르면 크게 볼 수 있어요.</p>`}
 function mv(t){if(!t)return'공고문 참조';const m=t.match(/^(\d{4})\.(\d{1,2})$/);if(m&&new Date(+m[1],+m[2]-1)<today)return`기존 단지 (${t} 첫 입주), 입주일은 공고문 참조`;return t.replace(/[‘’']/g,"'")}
 function addr(it){const a=(it.place||'').split('(')[0].trim();return a&&!a.includes(',')&&a!=='서울'?a:''}
 function close(){document.getElementById('sheet').classList.remove('on')}

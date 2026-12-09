@@ -136,10 +136,27 @@ def lh():
     return items
 
 
+def lh_plans(html):
+    """행복주택 공고 페이지의 주택형별 평면도(plan1)·투시도(plan2) 이미지."""
+    soup = BeautifulSoup(html, "html.parser")
+    out = []
+    for p in soup.select("p.plan1, p.plan2"):
+        img = p.find("img")
+        if not img or not img.get("src"):
+            continue
+        box = p.find_parent(class_="inner")
+        label = box.find("strong").get_text(" ", strip=True) if box and box.find("strong") else ""
+        src = img["src"] if img["src"].startswith("http") else LH + img["src"]
+        out.append({"label": label, "kind": "평면도" if "plan1" in p.get("class", []) else "투시도", "src": src})
+    return out[:12]
+
+
 def lh_detail(it):
     html = get(it["url"]).text
     t = text_of(html)
     it["files"] = re.findall(r"fileDownLoad\(\s*'(\d+)'\s*\)[^>]*>\s*([^<]+?)\s*</a>", html)
+    it["docs"] = [{"name": n, "url": f"{LH}/lhapply/lhFile.do?fileid={f}"} for f, n in it["files"] if "." in n]
+    it["plans"] = lh_plans(html)
     region = after(t, "모집지역")
     loc = next((m.group(1).strip() for m in re.finditer(r"소재지\s*:\s*([^\n]+)", t) if "서울" in m.group(1)), "")
     region = re.sub(r"^서울특별시\s*\(?|\)$", "", region).strip()
@@ -244,8 +261,48 @@ def soco():
                   "url": f"{SOCO}/youth/bbs/BMSR00015/view.do?boardId={x['boardId']}&menuNo=400008"}
             it["who"] = ["청년", "신혼부부"]
             it["files"] = x.get("atchFileId")
+            it["docs"] = [{"name": "공고문 첨부파일", "url": f"{SOCO}/coHouse/cmmn/file/fileDown.do?atchFileId={x.get('atchFileId')}&fileSn=1"}]
             items.append(it)
     return items
+
+
+def norm(s):
+    s = re.sub(r"\([^)]*\)", "", s or "")
+    return re.sub(r"[\s·.\[\]_\-]|최초|추가|모집|공고|예정", "", s).lower()
+
+
+def soco_homes(items, prev_items):
+    """청년안심주택 '단지별 정보'에서 단지 페이지, 보증금·임대료 범위, 평면도 이미지를 붙인다."""
+    old = {i["id"]: i.get("home") for i in prev_items if i.get("home")}
+    j = post(f"{SOCO}/youth/pgm/home/yohome/yoHomeListJson.json",
+             {"pageNum": "1", "rowCount": "300", "searchPresale": "", "searchTheme": "", "searchMovinHoman": "",
+              "searchHouseType": "", "searchHouseForm": "", "searchAdresGu": "", "searchSil": "", "searchWrd": ""}).json()
+    homes = [(norm(h.get("homeName")), h) for h in j.get("resultList", []) if h.get("homeName")]
+    for it in items:
+        if it["src"] != "청년안심주택":
+            continue
+        t = norm(it["title"])
+        hit = max((h for k, h in homes if k and (k in t or t in k)), key=lambda h: len(h["homeName"]), default=None)
+        if not hit:
+            continue
+        code = str(hit["homeCode"])
+        url = f"{SOCO}/youth/pgm/home/yohome/view.do?menuNo=400002&homeCode={code}"
+        home = {"code": code, "name": hit["homeName"], "url": url}
+        for k in ("moneyDepositLow", "moneyRentalLow"):  # 원 단위
+            if isinstance(hit.get(k), (int, float)):
+                home[k] = hit[k]
+        prev = old.get(it["id"])
+        if prev and prev.get("code") == code and prev.get("plans") is not None:
+            home["plans"] = prev["plans"]
+        else:
+            try:
+                soup = BeautifulSoup(get(url).text, "html.parser")
+                home["plans"] = [{"label": i.get("alt", ""), "kind": "평면도" if "평면" in i.get("alt", "") else "조감도",
+                                  "src": SOCO + i["src"] if i["src"].startswith("/") else i["src"]}
+                                 for i in soup.select("img[src*='fileDown']") if re.search(r"평면|조감", i.get("alt", ""))][:12]
+            except Exception as e:
+                print(f"  단지 페이지 실패 {code}: {e}", file=sys.stderr)
+        it["home"] = home
 
 
 # ---------------------------------------------------------------- SH
@@ -418,6 +475,9 @@ def criteria(items, prev_items):
                         print(f"  목록 엑셀 실패 {it['id']}: {e}", file=sys.stderr)
             else:
                 data, name = soco_pdf(files)
+                sn = re.search(r"(\d+)번", name or "")
+                if sn:
+                    it["docs"] = [{"name": "공고문 (PDF)", "url": f"{SOCO}/coHouse/cmmn/file/fileDown.do?atchFileId={files}&fileSn={sn.group(1)}"}]
             if not data or data[:4] != b"%PDF":
                 continue
             text, tables = pdfparse.read_pdf(data)
@@ -484,6 +544,10 @@ def main():
     found = {i["id"]: i.get("found") for i in prev_items}
     for it in uniq:
         it["found"] = found.get(it["id"]) or (TODAY.isoformat() if prev_items else None)
+    try:
+        soco_homes(uniq, prev_items)
+    except Exception as e:
+        print(f"단지 정보 단계 건너뜀: {e}", file=sys.stderr)
     try:
         criteria(uniq, prev_items)
     except Exception as e:
