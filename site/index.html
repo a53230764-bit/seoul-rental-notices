@@ -162,7 +162,7 @@ h4{margin:18px 0 6px;font-size:16px}
   <h1>서울 임대주택 공고판</h1>
   <p class="upd" id="upd">불러오는 중</p>
   <div class="stats" id="stats"></div>
-  <details class="me" id="me"><summary>내 조건 <small id="meSum"></small></summary>
+  <details class="me" id="me"><summary>소득·면적 입력 <small id="meSum"></small></summary>
     <div class="mef">
       <label>A 최근 보수월액 (원)<input id="payA" type="text" inputmode="numeric" placeholder="예: 3,245,000"></label>
       <label>A 2025년 총급여 (원)<input id="grossA" type="text" inputmode="numeric" placeholder="예: 48,620,000"></label>
@@ -171,10 +171,10 @@ h4{margin:18px 0 6px;font-size:16px}
       <label class="wide">면적 기준<select id="basis"><option value="supply">공급면적 (전용+주거공용)</option><option value="contract">계약면적 (주차장 등 포함)</option></select></label>
       <label>이 면적 초과 (㎡)<input id="thr" type="number" inputmode="decimal" min="0" step="0.01"></label>
     </div>
-    <p class="mehint">소득은 이 기기에만 저장되고 어디에도 보내지 않아요. LH 공고는 보수월액, 청년안심주택은 총급여÷12로 비교하고, 공고문에 방식이 없으면 둘 중 큰 값으로 비교해요. 조건 A는 A·B 중 한 명이 미혼 청년 1인으로, 조건 B는 두 사람이 예비신혼부부로 신청하는 경우예요.</p>
+    <p class="mehint">소득은 이 기기에만 저장되고 어디에도 보내지 않아요. LH 공고는 보수월액, 청년안심주택은 총급여÷12로 비교하고, 공고문에 방식이 없으면 둘 중 큰 값으로 비교해요. '혼자 신청'은 A·B 중 한 명이 미혼 청년 1인으로, '둘이 신청'은 두 사람이 예비신혼부부로 합산 소득으로 신청하는 경우예요.</p>
   </details>
   <div class="filters">
-    <div class="frow"><span class="flab">내 조건</span><div class="row" id="fMe"></div></div>
+    <div class="frow"><span class="flab">신청 방법</span><div class="row" id="fMe"></div></div>
     <div class="frow"><span class="flab">진행 상태</span><div class="row" id="fStatus"></div></div>
     <div class="frow"><span class="flab">주택 유형</span><div class="row" id="fType"></div></div>
     <div class="frow"><span class="flab">신청 대상</span><div class="row" id="fWho"></div></div>
@@ -222,7 +222,7 @@ function status(it){const s=pd(it.start),e=pd(it.end);
   return{k:'접수중',sort:e.getTime(),label:dd===0?'오늘':'D-'+dd,small:dd===0?'마감':'마감까지',dd,hot:dd<=2}}
 const types=['전체','행복주택','매입임대','청년안심(공공)','청년안심(민간)','공공지원 민간임대','기타'];
 const whos=['전체','청년','신혼부부','일반'];
-const mes=['전체','A 또는 B 충족','A 청년 1인','B 예비신혼','13평 초과','추가 확인 필요'];
+const mes=['전체','신청 가능 전체','혼자 청년으로','둘이 예비신혼으로','13평 초과','추가 확인 필요'];
 // ---- 내 조건 판정 (공고문에서 읽은 기준만 사용, 모르는 것은 '추가 확인 필요')
 const me=Object.assign({payA:'',grossA:'',payB:'',grossB:'',basis:'supply',thr:42.98},store.get('rent-me',{}));
 if(me.a&&!me.payA)me.payA=me.a;if(me.b&&!me.payB)me.payB=me.b;delete me.a;delete me.b;
@@ -295,12 +295,12 @@ function judge(it){
     else if(out.B.rows.length&&out.B.rows.every(x=>x.ar==='no'))out.B.why.push('신혼부부 주택형이 모두 기준 면적 이하');
     if(sum==null)out.B.why.push(IA.how?`A·B ${IA.how}을 모두 입력하면 판정해요`:'A·B 소득을 모두 입력하면 판정해요')}
   return out}
-const JL={ok:'충족',check:'추가 확인 필요',no:'해당 없음'};
+const JL={ok:'가능',check:'추가 확인 필요',no:'해당 없음'};
 const jbadge=(k,j)=>`<span class="jb ${j.st}">${k} ${j.st==='ok'&&j.who?j.who.join('·')+' 가능':JL[j.st]}</span>`;
 function meMatch(it){if(st.me==='전체')return true;const j=judge(it);
-  if(st.me==='A 또는 B 충족')return j.A.st==='ok'||j.B.st==='ok';
-  if(st.me==='A 청년 1인')return j.A.st==='ok';
-  if(st.me==='B 예비신혼')return j.B.st==='ok';
+  if(st.me==='신청 가능 전체')return j.A.st==='ok'||j.B.st==='ok';
+  if(st.me==='혼자 청년으로')return j.A.st==='ok';
+  if(st.me==='둘이 예비신혼으로')return j.B.st==='ok';
   if(st.me==='13평 초과')return j.area==='ok';
   return j.A.st!=='ok'&&j.B.st!=='ok'&&(j.A.st==='check'||j.B.st==='check')}
 function unitRow(u,isHit){return `<tr class="${isHit?'hit':''}"><td>${esc(u.group||'')} ${esc(u.type||'')}${u.count?` (${u.count}호)`:''}</td><td class="num">${u.excl}</td><td class="num">${u.supply??'-'}</td><td class="num">${u.contract??'-'}</td><td>${{ok:'초과',no:'이하',check:'확인 필요'}[areaOf(u)]}</td></tr>`}
@@ -309,9 +309,9 @@ function judgeHtml(it){const c=it.crit,j=judge(it);const pst=s=>({ok:'충족',no
   const aLine=j.A.rows.length?[...new Map(j.A.rows.map(x=>[x.r.label+x.lim.label,x])).values()].map(x=>`${esc(x.r.label)}: ${esc(x.lim.label)}${x.lim.st==='lim'?` → A ${pst(x.sa)}, B ${pst(x.sb)}`:''}`).join('<br>'):'';
   const bLine=j.B.rows.length?[...new Map(j.B.rows.map(x=>[x.r.label+x.lim.label,x])).values()].map(x=>`${esc(x.r.label)}: ${esc(x.lim.label)}${x.lim.st==='lim'?` → 합산 ${man((j.IA.v||0)+(j.IB.v||0))} ${pst(x.si)}`:''}`).join('<br>'):'';
   const par=(c&&c.youth||[]).filter(r=>r.parents);
-  let h=`<section class="judge"><h4>내 조건 판정</h4><div class="res">
-   <div><span>${jbadge('A 청년 1인',j.A)}</span><span class="why">미혼 청년 1인 신청${j.IA.how?` · 비교 소득: ${esc(j.IA.how.replace(' (큰 값)',''))}${/큰 값/.test(j.IA.how)?' (방식 미기재, 큰 값)':''} (A ${man(j.IA.v)}${j.IB.v!=null?`, B ${man(j.IB.v)}`:''})`:''}${aLine?'<br>'+aLine:''}${j.A.why.length?'<br>'+j.A.why.map(esc).join(' · '):''}${par.length?'<br><b>부모·세대 소득 조건 있음</b>':''}</span></div>
-   <div><span>${jbadge('B 예비신혼',j.B)}</span><span class="why">예비신혼부부 합산${bLine?'<br>'+bLine:''}${j.B.why.length?'<br>'+j.B.why.map(esc).join(' · '):''}</span></div></div>`;
+  let h=`<section class="judge"><h4>신청 가능 판정</h4><div class="res">
+   <div><span>${jbadge('혼자 신청',j.A)}</span><span class="why">A 또는 B 한 명이 미혼 청년 1인으로 신청${j.IA.how?` · 비교 소득: ${esc(j.IA.how.replace(' (큰 값)',''))}${/큰 값/.test(j.IA.how)?' (방식 미기재, 큰 값)':''} (A ${man(j.IA.v)}${j.IB.v!=null?`, B ${man(j.IB.v)}`:''})`:''}${aLine?'<br>'+aLine:''}${j.A.why.length?'<br>'+j.A.why.map(esc).join(' · '):''}${par.length?'<br><b>부모·세대 소득 조건 있음</b>':''}</span></div>
+   <div><span>${jbadge('둘이 신청',j.B)}</span><span class="why">A·B가 예비신혼부부로 합산 소득 신청${bLine?'<br>'+bLine:''}${j.B.why.length?'<br>'+j.B.why.map(esc).join(' · '):''}</span></div></div>`;
   if(c){const thr=+me.thr||42.98;
     if(c.units&&c.units.length)h+=`<b>주택형 면적 (㎡)</b> <span class="why">${me.basis==='supply'?'공급면적':'계약면적'} ${thr}㎡(${py(thr)}평) 초과 기준</span>${c.unitTotal>c.units.length?`<p class="why">공급 주택 ${c.unitTotal}호 중 면적이 큰 순으로 묶어 보여줘요</p>`:''}<table class="ut"><tr><th>주택형</th><th>전용</th><th>공급</th><th>계약</th><th>판정</th></tr>${c.units.map(u=>unitRow(u,areaOf(u)==='ok')).join('')}</table>`;
     h+=(c.youth||[]).length?`<b>청년 소득 기준 (공고문)</b>${c.youth.map(r=>ruleHtml(r,c)).join('')}`:'';
@@ -322,6 +322,7 @@ function judgeHtml(it){const c=it.crit,j=judge(it);const pst=s=>({ok:'충족',no
     h+=`<p class="why">출처: ${esc(c.file||'공고문')}${c.unitsFrom?', '+esc(c.unitsFrom):''}${c.noticeDate?` · 모집공고일 ${esc(c.noticeDate)}`:''}. 자녀가 없는 2인(예비부부) 기준으로 판정했어요.</p>`}
   return h+`</section>`}
 const stats=['열림','새 공고','접수중','예정','관심','전체'];
+if(!mes.includes(st.me))st.me='전체';
 let seen=new Set(store.get('rent-seen',null)||[]);
 if(store.get('rent-seen',null)===null){D.items.forEach(i=>seen.add(i.id));store.set('rent-seen',[...seen]);var firstVisit=true}
 const isNew=it=>!seen.has(it.id);
@@ -351,7 +352,7 @@ function render(){
   const live=f.filter(r=>r.s.k!=='마감').sort((a,b)=>a.s.sort-b.s.sort);
   const dead=f.filter(r=>r.s.k==='마감').sort((a,b)=>a.s.sort-b.s.sort);
   const li=({it,s})=>`<li class="item"><div class="dd ${s.hot?'hot':''} ${s.wait||s.k==='공고중'||s.k==='마감'?'wait':''}"><b class="num">${esc(s.label)}</b><small>${esc(s.small)}</small></div>
-    <button class="body" data-id="${esc(it.id)}"><h3>${isNew(it)?'<span class="nb">NEW</span>':''}${esc(it.title)}</h3><div class="meta"><div class="ln"><span class="tag ty">${esc(it.type)}</span><span class="tag who">${esc(it.who.join('·'))} 대상</span>${(j=>jbadge('청년 1인',j.A)+jbadge('예비신혼',j.B))(judge(it))}</div><div class="info"><span><b>공급 기관</b>${esc(it.src)}</span><span><b>위치</b>${esc(it.place.split('(')[0])}</span>${it.end?`<span class="num"><b>접수</b>${esc(fmt(pd(it.start))||'')}~${esc(fmt(pd(it.end)))}</span>`:'<span><b>접수</b>공고문 확인</span>'}</div></div></button>
+    <button class="body" data-id="${esc(it.id)}"><h3>${isNew(it)?'<span class="nb">NEW</span>':''}${esc(it.title)}</h3><div class="meta"><div class="ln"><span class="tag ty">${esc(it.type)}</span><span class="tag who">${esc(it.who.join('·'))} 대상</span>${(j=>jbadge('혼자 신청',j.A)+jbadge('둘이 신청',j.B))(judge(it))}</div><div class="info"><span><b>공급 기관</b>${esc(it.src)}</span><span><b>위치</b>${esc(it.place.split('(')[0])}</span>${it.end?`<span class="num"><b>접수</b>${esc(fmt(pd(it.start))||'')}~${esc(fmt(pd(it.end)))}</span>`:'<span><b>접수</b>공고문 확인</span>'}</div></div></button>
     <button class="star" data-fav="${esc(it.id)}" aria-pressed="${fav.has(it.id)}" aria-label="관심 공고">${fav.has(it.id)?'★':'☆'}</button></li>`;
   let h='';
   if(live.length)h+=`<h2 class="sec">마감 임박 순 · ${live.length}건</h2><ul class="list">${live.map(li).join('')}</ul>`;
