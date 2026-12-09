@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T14:52",
+ "updated": "2026-12-09T15:00",
  "sources": {
   "LH": {
    "ok": true,
@@ -1699,7 +1699,58 @@
      "url": "https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69602879"
     }
    ],
-   "plans": [],
+   "plans": [
+    {
+     "label": "16형(대학생), 16형(청년)",
+     "kind": "평면도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2016/LSE/03/30/2016033026401697.jpg"
+    },
+    {
+     "label": "16형(대학생), 16형(청년)",
+     "kind": "투시도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2016/LSE/03/30/2016033026401709.jpg"
+    },
+    {
+     "label": "29형(주거급여)",
+     "kind": "평면도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2016/LSE/03/30/2016033026401852.jpg"
+    },
+    {
+     "label": "29형(주거급여)",
+     "kind": "투시도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2016/LSE/03/30/2016033026401853.jpg"
+    },
+    {
+     "label": "36형(신혼부부)",
+     "kind": "평면도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2016/LSE/03/29/2016032926398695.jpg"
+    },
+    {
+     "label": "36형(신혼부부)",
+     "kind": "투시도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2016/LSE/03/29/2016032926398696.jpg"
+    },
+    {
+     "label": "14A(대학생)",
+     "kind": "평면도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2019/LSE/12/05/2019120538175343.JPG"
+    },
+    {
+     "label": "14A(대학생)",
+     "kind": "투시도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2019/LSE/12/05/2019120538175345.JPG"
+    },
+    {
+     "label": "14B(대학생)",
+     "kind": "평면도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2019/LSE/12/05/2019120538175344.JPG"
+    },
+    {
+     "label": "14B(대학생)",
+     "kind": "투시도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2019/LSE/12/05/2019120538175346.JPG"
+    }
+   ],
    "movein": "2020.12",
    "found": "2026-12-08",
    "crit": {
@@ -2144,7 +2195,88 @@
      "url": "https://apply.lh.or.kr/lhapply/lhFile.do?fileid=69535938"
     }
    ],
-   "plans": [],
+   "plans": [
+    {
+     "label": "36B(청년, 신혼부부, 한부모가족)",
+     "kind": "평면도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2023/LSE/10/27/2023102754897167.jpg"
+    },
+    {
+     "label": "36B(청년, 신혼부부, 한부모가족)",
+     "kind": "투시도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2023/LSE/10/27/2023102754897168.jpg"
+    },
+    {
+     "label": "14A(대학생/청년)",
+     "kind": "평면도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2020/LSE/12/02/2020120242298312.jpg"
+    },
+    {
+     "label": "14A(대학생/청년)",
+     "kind": "투시도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2020/LSE/12/02/2020120242298331.jpg"
+    },
+    {
+     "label": "26A(주거급여수급자)",
+     "kind": "평면도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2020/LSE/12/02/2020120242298314.jpg"
+    },
+    {
+     "label": "26A(주거급여수급자)",
+     "kind": "투시도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2020/LSE/12/02/2020120242298333.jpg"
+    },
+    {
+     "label": "36A,B(청년, 신혼부부·한부모가족)",
+     "kind": "평면도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2020/LSE/12/02/2020120242298328.jpg"
+    },
+    {
+     "label": "36A,B(청년, 신혼부부·한부모가족)",
+     "kind": "투시도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2020/LSE/12/02/2020120242298336.jpg"
+    },
+    {
+     "label": "44A(신혼부부·한부모가족)",
+     "kind": "평면도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2020/LSE/12/02/2020120242298330.jpg"
+    },
+    {
+     "label": "44A(신혼부부·한부모가족)",
+     "kind": "투시도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2020/LSE/12/02/2020120242298338.jpg"
+    },
+    {
+     "label": "14A(대학생/청년)",
+     "kind": "평면도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2021/LSE/11/30/2021113046441901.jpg"
+    },
+    {
+     "label": "14A(대학생/청년)",
+     "kind": "투시도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2021/LSE/11/30/2021113046441902.jpg"
+    },
+    {
+     "label": "26A(청년)",
+     "kind": "평면도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2021/LSE/11/30/2021113046441903.jpg"
+    },
+    {
+     "label": "26A(청년)",
+     "kind": "투시도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2021/LSE/11/30/2021113046441904.jpg"
+    },
+    {
+     "label": "26B(고령자-주거약자)",
+     "kind": "평면도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2021/LSE/11/30/2021113046441905.jpg"
+    },
+    {
+     "label": "26B(고령자-주거약자)",
+     "kind": "투시도",
+     "src": "https://apply.lh.or.kr/upload/Files/upload_dec/2021/LSE/11/30/2021113046441906.jpg"
+    }
+   ],
    "movein": "2025.02",
    "found": "2026-12-08",
    "crit": {
@@ -3119,7 +3251,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=1ec5ba5232f0460fb35ddb652607175d&fileSn=1"
     }
    ],
@@ -3562,7 +3694,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=82d306bf6dc44c5dbc3582c64b28370c&fileSn=1"
     }
    ],
@@ -3777,7 +3909,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=afc0bb01425f42d593ed184be4454e30&fileSn=1"
     }
    ],
@@ -3928,7 +4060,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=6f0972c16d054632957fbde4d5b3d7b4&fileSn=1"
     }
    ],
@@ -4133,7 +4265,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=b0c649d7faea44e999472138e4898136&fileSn=1"
     }
    ],
@@ -4253,7 +4385,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=c91e0881a87d49a1baf17e27e7adc642&fileSn=1"
     }
    ],
@@ -4433,7 +4565,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=4214e57db01f4b8b997964e86cc51a06&fileSn=1"
     }
    ],
@@ -4632,7 +4764,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=7a255bc9807b46cc89c957bdd0a161b4&fileSn=1"
     }
    ],
@@ -4978,7 +5110,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=458404ac68ba484cba2a76fa474779a0&fileSn=1"
     }
    ],
@@ -5158,7 +5290,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=d19bd4adb8cf440080197abe9c311749&fileSn=1"
     }
    ],
@@ -5448,7 +5580,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=60534e6d863b4a53b6b7a7dcf88e9ca7&fileSn=1"
     }
    ],
@@ -5628,7 +5760,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=305329a786d5454cbacd2f4266b54c3a&fileSn=1"
     }
    ],
@@ -6097,7 +6229,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 첨부파일",
+     "name": "공고문 (PDF)",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=bc4bd28b5422432ebed557718c6263ab&fileSn=1"
     }
    ],
@@ -6135,6 +6267,279 @@
       "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=f094cf836bc846dcbc2b8ecb2c69ad37&fileSn=17"
      }
     ]
+   },
+   "crit": {
+    "v": 3,
+    "table": {
+     "100": [
+      3813363,
+      5866270,
+      8168429,
+      8802202,
+      9326985
+     ],
+     "110": [
+      4194699,
+      6452897,
+      8985272,
+      9682422,
+      10259684
+     ],
+     "120": [
+      4576036,
+      7039524,
+      9802115,
+      10562642,
+      11192382
+     ]
+    },
+    "tableNote": "",
+    "ranks": {
+     "1": 100,
+     "2": 110,
+     "3": 120
+    },
+    "youth": [
+     {
+      "label": "특별공급",
+      "kind": "special",
+      "pct": 120,
+      "size": 1,
+      "text": [
+       "소득 순위표 최고 구간 120% 이하 (공고문의 1~3순위 표)"
+      ]
+     },
+     {
+      "label": "일반공급",
+      "kind": "general",
+      "unknown": true,
+      "text": [
+       "그 외 신청자격 : 최초 모집공고 내용을 따름. 단, 소득 및 자산, 자동차가액 기준은 최신 기준을 따름"
+      ]
+     }
+    ],
+    "couple": [
+     {
+      "label": "특별공급",
+      "kind": "special",
+      "pct": 120,
+      "size": 2,
+      "text": [
+       "소득 순위표 최고 구간 120% 이하 (공고문의 1~3순위 표)"
+      ]
+     },
+     {
+      "label": "일반공급",
+      "kind": "general",
+      "unknown": true,
+      "text": [
+       "그 외 신청자격 : 최초 모집공고 내용을 따름. 단, 소득 및 자산, 자동차가액 기준은 최신 기준을 따름"
+      ]
+     }
+    ],
+    "method": [
+     "건강보험 자격득실 확인서 제출",
+     "근로소득 원천징수영수증 제출 (전년도, 신규취업자는 금년도)",
+     "소득금액증명원 (사업자)",
+     "월평균 소득현황 확인서 작성"
+    ],
+    "basis": "전년도 도시근로자 가구원수별 가구당 월평균 소득",
+    "units": [
+     {
+      "group": "",
+      "type": "B1",
+      "excl": 33.74,
+      "general": 1
+     },
+     {
+      "group": "",
+      "type": "B2",
+      "excl": 33.82,
+      "general": 1
+     },
+     {
+      "group": "",
+      "type": "B3",
+      "excl": 32.37,
+      "general": 1
+     },
+     {
+      "group": "",
+      "type": "B4",
+      "excl": 33.61,
+      "general": 1
+     }
+    ],
+    "living": {
+     "solo": [],
+     "cohabit": [],
+     "marry": [],
+     "spouse": [],
+     "renew": [],
+     "single": []
+    },
+    "terms": {
+     "movein": [
+      "■ 입주지정기간 : 추후 당첨자 순차적으로 개별 연락"
+     ],
+     "term": [
+      "■ 본 주택의 임대차 계약기간은 2년이며, 계속 거주를 희망하는 경우에는 2년 단위로 임대차 계약을 갱신할 수 있습니다."
+     ],
+     "rentTables": [
+      [
+       [
+        "공급유형",
+        "",
+        "주거전용 (타입)",
+        "공급호수",
+        "보증금 40%",
+        "",
+        "보증금 50%",
+        "",
+        "보증금55%",
+        "",
+        "보증금70%",
+        "",
+        "보증금 90%",
+        ""
+       ],
+       [
+        "",
+        "",
+        "",
+        "",
+        "보증금",
+        "임대료",
+        "보증금",
+        "임대료",
+        "보증금",
+        "임대료",
+        "보증금",
+        "임대료",
+        "보증금",
+        "임대료"
+       ],
+       [
+        "청년",
+        "특별",
+        "15.88㎡A",
+        "예비자",
+        "5,400",
+        "41",
+        "",
+        "",
+        "7,500",
+        "30.9",
+        "9,500",
+        "21.9",
+        "",
+        ""
+       ],
+       [
+        "",
+        "일반",
+        "15.88㎡A",
+        "예비자",
+        "6,500",
+        "48.6",
+        "",
+        "",
+        "8,900",
+        "37.5",
+        "11,300",
+        "27.5",
+        "",
+        ""
+       ],
+       [
+        "청년/ 신혼",
+        "일반",
+        "33.74㎡(B1)",
+        "예비자",
+        "",
+        "",
+        "12,300",
+        "58.2",
+        "",
+        "",
+        "17,200",
+        "38.2",
+        "22,200",
+        "17.2"
+       ],
+       [
+        "",
+        "",
+        "33.82㎡(B2)",
+        "예비자",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "32.37㎡(B3)",
+        "예비자",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "",
+        "",
+        "33.61㎡(B4)",
+        "예비자",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ],
+       [
+        "합 계",
+        "",
+        "",
+        "예비자",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+       ]
+      ]
+     ]
+    },
+    "single": false,
+    "engaged": true,
+    "noticeDate": "2026.11.26",
+    "unitTotal": 4,
+    "file": "첨부 1번 공고문(PDF)",
+    "key": "bc4bd28b5422432ebed557718c6263ab"
    },
    "geo": [
     37.588782,
@@ -6279,7 +6684,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=8ee00c1d4e5d4640ae7af99888fec4b9&fileSn=1"
     }
    ],
@@ -6502,7 +6907,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=2d8dfc93f5094344b9f871bf2fe41e18&fileSn=1"
     }
    ],
@@ -6688,7 +7093,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=ee57a9fec02a4b898dc27bf336590f15&fileSn=1"
     }
    ],
@@ -6855,7 +7260,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=1566b38f07de473697f4a25f45874d40&fileSn=1"
     }
    ],
@@ -7010,7 +7415,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=46653443822847f7b82081b30d4fb0c3&fileSn=1"
     }
    ],
@@ -7248,7 +7653,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=6430c6bef243400bbe6c1f1b2d985be2&fileSn=1"
     }
    ],
@@ -7436,7 +7841,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=c1e41602dab348e099cb6261cb0b2841&fileSn=1"
     }
    ],
@@ -7768,7 +8173,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=1df6d02f550948769f4d931c7a7e6af2&fileSn=1"
     }
    ],
@@ -8022,7 +8427,7 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=7bd4389ded8d4bdc852ffeda686d530d&fileSn=1"
     }
    ],
