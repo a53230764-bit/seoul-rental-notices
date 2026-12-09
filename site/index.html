@@ -476,8 +476,9 @@ function rentHtml(it){const t=T(it),h=it.home||{};let o='';
   return o}
 function docsHtml(it){const ds=it.docs||[],h=it.home;if(!ds.length&&!(h&&h.url))return'';
   return`<h4>공고문·첨부파일</h4><div class="docs">${ds.map(d=>`<a class="doc" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer">📄 ${esc(d.name)}</a>`).join('')}${h&&h.url?`<a class="doc" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">🏢 단지 정보 보기 (${esc(h.name||'')})</a>`:''}</div><p class="note">파일은 공급 기관 사이트에서 바로 내려받아요. 열리지 않으면 '공고 원문 보기'에서 받아 주세요.</p>`}
+function plabel(p){const l=(p.label||'').replace(/^.*?_(평면도|조감도)_?/,'$1 ').trim();return l.startsWith(p.kind||'@')?l:[p.kind,l].filter(Boolean).join(' · ')}
 function plansHtml(it){const ps=[...(it.plans||[]),...((it.home&&it.home.plans)||[])];if(!ps.length)return'';
-  return`<h4>평면도·조감도</h4><div class="plans">${ps.map(p=>`<a href="${esc(p.src)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(p.src)}" alt="${esc(p.label||p.kind||'평면도')}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'imgx',textContent:'이미지 열기'}))"><span>${esc([p.kind,p.label].filter(Boolean).join(' · '))}</span></a>`).join('')}</div><p class="note">공급 기관 사이트에 올라온 이미지예요. 누르면 크게 볼 수 있어요.</p>`}
+  return`<h4>평면도·조감도</h4><div class="plans">${ps.map(p=>`<a href="${esc(p.src)}" target="_blank" rel="noopener noreferrer"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(p.src)}" alt="${esc(p.label||p.kind||'평면도')}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'imgx',textContent:'이미지 열기'}))"><span>${esc(plabel(p))}</span></a>`).join('')}</div><p class="note">공급 기관 사이트에 올라온 이미지예요. 누르면 크게 볼 수 있어요.</p>`}
 function mv(t){if(!t)return'공고문 참조';const m=t.match(/^(\d{4})\.(\d{1,2})$/);if(m&&new Date(+m[1],+m[2]-1)<today)return`기존 단지 (${t} 첫 입주), 입주일은 공고문 참조`;return t.replace(/[‘’']/g,"'")}
 function addr(it){const a=(it.place||'').split('(')[0].trim();return a&&!a.includes(',')&&a!=='서울'?a:''}
 function close(){document.getElementById('sheet').classList.remove('on')}
