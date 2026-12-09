@@ -137,18 +137,38 @@ def lh():
 
 
 def lh_plans(html):
-    """행복주택 공고 페이지의 주택형별 평면도(plan1)·투시도(plan2) 이미지."""
-    soup = BeautifulSoup(html, "html.parser")
-    out = []
-    for p in soup.select("p.plan1, p.plan2"):
-        img = p.find("img")
-        if not img or not img.get("src"):
-            continue
-        box = p.find_parent(class_="inner")
-        label = box.find("strong").get_text(" ", strip=True) if box and box.find("strong") else ""
-        src = img["src"] if img["src"].startswith("http") else LH + img["src"]
-        out.append({"label": label, "kind": "평면도" if "plan1" in p.get("class", []) else "투시도", "src": src})
-    return out[:12]
+    """행복주택 공고 페이지의 주택형별 평면도·투시도. 페이지 스크립트의 wrtancFloorplan 데이터에서 읽는다."""
+    m = re.search(r"^[ \t]*var\s+wrtancFloorplan\s*=\s*JSON\.parse\('(.*)'\);", html, re.M)
+    if not m:
+        return []
+    try:
+        groups = json.loads(m.group(1).replace("\\'", "'"))
+    except Exception:
+        return []
+    out, seen = [], {}
+
+    def path(sn, pth, phy):
+        try:
+            r = json.loads(post(f"{LH}/lhapply/getFilePath.do", {"cmnAhflSn": str(sn)}).text)
+            return f"{LH}/upload{r['cmnAhflPth']}{r['cmnPhyAhflNm']}"
+        except Exception:
+            return f"{LH}/upload{(pth or '').replace('/Files/upload/', '/Files/upload_dec/')}{phy}"
+
+    for g in groups:
+        for e in g or []:
+            for kind, sn, pth, phy in (("평면도", e.get("cmnAhflSn"), e.get("cmnAhflPth"), e.get("cmnPhyAhflNm")),
+                                       ("투시도", e.get("persCmnAhflSn") if e.get("perspective") == "Y" else None,
+                                        e.get("persCmnAhflPth"), e.get("persCmnPhyAhflNm"))):
+                lab = e.get("htyNna", "")
+                if sn in seen:
+                    if lab and lab not in seen[sn]["label"]:
+                        seen[sn]["label"] += ", " + lab
+                    continue
+                if not sn or len(out) >= 16:
+                    continue
+                seen[sn] = {"label": lab, "kind": kind, "src": path(sn, pth, phy)}
+                out.append(seen[sn])
+    return out
 
 
 def lh_detail(it):
