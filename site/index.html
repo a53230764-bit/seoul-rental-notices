@@ -100,6 +100,10 @@ main{padding:8px max(5vw,16px) 40px}
 .tag.ty{background:light-dark(#e3f1ea,#1d3a30);color:light-dark(#0b4a3b,#bfe9d6);font-weight:700}
 .tag.who{background:light-dark(#fff0dc,#3a2c17);color:light-dark(#8a4b00,#f3cf9c)}
 .meta .ln{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;width:100%}
+.meta .mine{width:fit-content;max-width:100%;box-sizing:border-box;margin-top:2px;padding:4px 8px;border-left:3px solid light-dark(#00463c,#7fd1b3);background:light-dark(#f4faf7,#15241f);border-radius:0 8px 8px 0}
+.meta .mine .lb{font-weight:700;color:light-dark(#00463c,#7fd1b3);margin-right:2px}
+.jb.mj{display:inline-flex;align-items:center;gap:3px;border:1px solid currentColor;border-radius:999px;padding:1px 8px}.jb.mj i{font-style:normal}
+.jb.mj.no{border-color:var(--line)}
 .meta .lb{color:var(--mute);font-size:12px}
 .me{margin:4px 0 14px;background:rgba(255,255,255,.08);border-radius:12px;padding:0 12px}
 .me summary{min-height:46px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;color:#fff}
@@ -155,7 +159,7 @@ footer{color:var(--mute);font-size:13px;padding:0 max(5vw,16px) 40px}
 .plans{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:6px 0}.plans a{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit;font-size:12px}.plans img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}.imgx{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;border:1px dashed var(--line);border-radius:8px}
 .kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 12px;margin:14px 0;font-size:15px}
 .kv dt{color:var(--mute)}.kv dd{margin:0}
-.tl{list-style:none;padding:0;margin:8px 0 16px;border-left:3px solid var(--g);padding-left:14px}
+.tl{list-style:none;padding:0;margin:8px 0 16px;border-left:3px solid light-dark(#00463c,#7fd1b3);padding-left:14px}
 .tl li{margin:6px 0;font-size:15px}.tl li b{display:inline-block;min-width:7.5em;font-weight:500;color:var(--mute)}
 .tl li.now{color:var(--coral);font-weight:700}
 h4{margin:18px 0 6px;font-size:16px}
@@ -305,6 +309,12 @@ function judge(it){
     else if(out.B.rows.length&&out.B.rows.every(x=>x.ar==='no'))out.B.why.push('신혼부부 주택형이 모두 기준 면적 이하');
     if(sum==null)out.B.why.push(IA.how?`A·B ${IA.how}을 모두 입력하면 판정해요`:'A·B 소득을 모두 입력하면 판정해요')}
   return out}
+function routeWhy(it,R,isB){if(R.st==='ok')return null;
+  if(R.st==='no'&&(!it.crit||R.why.some(w=>/모집 없음|주택형 없음/.test(w))))return['no','모집 없음'];
+  if(R.st==='check')return['check','추가 확인 필요'];
+  if(R.rows.length&&R.rows.every(x=>x.ar==='no'))return['no','면적 기준 미충족'];
+  if(R.rows.some(x=>x.ar==='ok'&&(isB?x.si==='no':x.sa==='no'&&x.sb==='no')))return['no','소득 기준 초과'];
+  return['no','신청 불가']}
 function tags(it){const j=judge(it),t=[];
   const yA=j.A.rows.some(x=>x.st==='ok'&&x.sa==='ok'),yB=j.A.rows.some(x=>x.st==='ok'&&x.sb==='ok'),cp=j.B.st==='ok';
   if(yA)t.push(['ok','청년 신청 가능(A)']);if(yB)t.push(['ok','청년 신청 가능(B)']);
@@ -312,14 +322,12 @@ function tags(it){const j=judge(it),t=[];
   if((yA||yB)&&cp)t.push(['ok','청년·예비신혼부부 모두 가능']);
   const okRows=[...j.A.rows,...j.B.rows].filter(x=>x.st==='ok');
   if(okRows.some(x=>x.r.noLimit))t.push(['ok','소득 제한 없음']);
-  const anyOk=j.A.st==='ok'||j.B.st==='ok';
-  const over=(j.A.st!=='ok'&&j.A.rows.some(x=>x.ar==='ok'&&x.sa==='no'&&x.sb==='no'))||(j.B.st!=='ok'&&j.B.rows.some(x=>x.ar==='ok'&&x.si==='no'));
-  if(over)t.push(['no','소득 기준 초과']);
-  const rowsAll=[...j.A.rows,...j.B.rows];
-  if(!anyOk&&rowsAll.length&&rowsAll.every(x=>x.ar==='no'))t.push(['no','면적 기준 미충족']);
-  if(!anyOk&&(j.A.st==='check'||j.B.st==='check'))t.push(['check','추가 확인 필요']);
+  const ra=routeWhy(it,j.A,false),rb=routeWhy(it,j.B,true);
+  if(ra&&rb&&ra[1]===rb[1]&&ra[1]!=='모집 없음')t.push(ra);
+  else{if(ra)t.push([ra[0],'청년: '+ra[1]]);if(rb)t.push([rb[0],'예비신혼부부: '+rb[1]])}
   return t}
-const tagHtml=it=>tags(it).map(([k,l])=>`<span class="jb ${k}">${esc(l)}</span>`).join('');
+const TI={ok:'✓',no:'✕',check:'?'};
+const tagHtml=it=>{const t=tags(it);return t.length?`<div class="ln mine"><span class="lb">내 조건 판정</span>${t.map(([k,l])=>`<span class="jb mj ${k}"><i aria-hidden="true">${TI[k]}</i>${esc(l)}</span>`).join('')}</div>`:''};
 const JL={ok:'가능',check:'추가 확인 필요',no:'해당 없음'};
 const jbadge=(k,j)=>`<span class="jb ${j.st}">${k} ${j.st==='ok'&&j.who?j.who.join('·')+' 가능':JL[j.st]}</span>`;
 function meMatch(it){if(st.me==='전체')return true;const j=judge(it);
@@ -381,7 +389,7 @@ function render(){
   const live=f.filter(r=>r.s.k!=='마감').sort((a,b)=>a.s.sort-b.s.sort);
   const dead=f.filter(r=>r.s.k==='마감').sort((a,b)=>a.s.sort-b.s.sort);
   const li=({it,s})=>`<li class="item"><div class="dd ${s.hot?'hot':''} ${s.wait||s.k==='공고중'||s.k==='마감'?'wait':''}"><b class="num">${esc(s.label)}</b><small>${esc(s.small)}</small></div>
-    <button class="body" data-id="${esc(it.id)}"><h3>${isNew(it)?'<span class="nb">NEW</span>':''}${esc(it.title)}</h3><div class="meta"><div class="ln"><span class="tag ty">${esc(it.type)}</span><span class="tag who">${esc(it.who.join('·'))} 대상</span>${tagHtml(it)}</div><div class="info"><span><b>공급 기관</b>${esc(it.src)}</span><span><b>위치</b>${esc(it.place.split('(')[0])}</span>${it.end?`<span class="num"><b>접수</b>${esc(fmt(pd(it.start))||'')}~${esc(fmt(pd(it.end)))}</span>`:'<span><b>접수</b>공고문 확인</span>'}</div></div></button>
+    <button class="body" data-id="${esc(it.id)}"><h3>${isNew(it)?'<span class="nb">NEW</span>':''}${esc(it.title)}</h3><div class="meta"><div class="ln"><span class="tag ty">${esc(it.type)}</span><span class="tag who">${esc(it.who.join('·'))} 대상</span></div>${tagHtml(it)}<div class="info"><span><b>공급 기관</b>${esc(it.src)}</span><span><b>위치</b>${esc(it.place.split('(')[0])}</span>${it.end?`<span class="num"><b>접수</b>${esc(fmt(pd(it.start))||'')}~${esc(fmt(pd(it.end)))}</span>`:'<span><b>접수</b>공고문 확인</span>'}</div></div></button>
     <button class="star" data-fav="${esc(it.id)}" aria-pressed="${fav.has(it.id)}" aria-label="관심 공고">${fav.has(it.id)?'★':'☆'}</button></li>`;
   let h='';
   if(live.length)h+=`<h2 class="sec">마감 임박 순 · ${live.length}건</h2><ul class="list">${live.map(li).join('')}</ul>`;
