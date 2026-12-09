@@ -627,7 +627,11 @@ def criteria(items, prev_items):
                             if fdata and fdata[:4] == b"%PDF" else None
                     if first_cache[fa]:
                         merge_first(c, first_cache[fa], it["first"])
+                    else:
+                        key = key.split("|")[0]  # 다음 실행에서 다시 시도
                 except Exception as e:
+                    first_cache[it["first"]["atch"]] = None
+                    key = key.split("|")[0]
                     print(f"  최초 공고문 읽기 실패 {it['id']}: {e}", file=sys.stderr)
             grp = "청년" if youth and not couple else "신혼부부" if couple and not youth else ""
             for u in c["units"]:

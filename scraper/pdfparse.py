@@ -13,7 +13,7 @@ def num(s):
     return int(s.replace(",", ""))
 
 
-def read_pdf(data):
+def _plumb(data):
     import pdfplumber
     text, tables = [], []
     with pdfplumber.open(io.BytesIO(data)) as pdf:
@@ -24,6 +24,28 @@ def read_pdf(data):
             except Exception:
                 pass
     return "\n".join(text), tables
+
+
+def read_pdf(data):
+    """pdfplumber로 읽고, 구조가 조금 깨진 PDF는 pdfium으로 다시 저장해 한 번 더 읽는다."""
+    try:
+        return _plumb(data)
+    except Exception as first:
+        import pypdfium2 as pdfium
+        doc = pdfium.PdfDocument(data)
+        try:
+            buf = io.BytesIO()
+            doc.save(buf)
+            try:
+                return _plumb(buf.getvalue())
+            except Exception:
+                pass
+            # 마지막 수단: 표 없이 글자만
+            return "\n".join(doc[i].get_textpage().get_text_range() for i in range(len(doc))), []
+        except Exception:
+            raise first
+        finally:
+            doc.close()
 
 
 def read_xlsx(data):
@@ -427,7 +449,7 @@ def terms(text, tables):
 
 
 # ---------------------------------------------------------------- 전체
-VERSION = 3  # 읽는 항목이 늘면 올린다: 이전에 읽은 공고문도 다시 읽는다
+VERSION = 4  # 읽는 항목이 늘면 올린다: 이전에 읽은 공고문도 다시 읽는다
 
 
 def parse(text, tables, src, is_youth=True, is_couple=True):
