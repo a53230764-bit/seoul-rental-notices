@@ -365,7 +365,38 @@ def summarize_units(units, cap=40):
     return out[:cap]
 
 
+# ---------------------------------------------------------------- 청년 거주·혼인 조건 문장
+LIVING = [
+    ("solo", "1인 거주 제한", r"1인에\s*한하여|본인\s*\(?1인\)?\s*만|1인\s*거주|단독\s*거주|1인\s*가구만"),
+    ("cohabit", "동거인 거주", r"동거"),
+    ("marry", "입주 후 혼인신고·자격 유지", r"입주\s*후[^.]{0,20}혼인|혼인\s*신고|거주\s*중[^.]{0,40}(혼인|신혼부부)"),
+    ("spouse", "혼인 후 배우자 전입", r"배우자[^.]{0,30}(전입|입주|동거)|(전입|동거)[^.]{0,30}배우자"),
+    ("renew", "재계약 시 소득 재심사", r"(재계약|갱신\s*계약)[^.]{0,80}(소득|합산|배우자|혼인)|(소득|혼인)[^.]{0,80}(재계약|갱신\s*계약)"),
+    ("single", "미혼 자격 기준 시점", r"미혼|혼인\s*중이\s*아닐|공고일\s*(?:\([^)]*\))?\s*현재[^.]{0,40}(요건|미혼)"),
+]
+NOISE = re.compile(r"다운로드|발급|증명서\s*\(|제출\s*必|원상복구|반려동물|서약서|O\s*1통")
+
+
+def living(text):
+    """청년으로 입주할 때 궁금한 거주·혼인 조건을 공고문 문장 그대로 모은다. 없으면 빈 목록."""
+    flat = re.sub(r"\s*\n\s*", " ", text)
+    sents = [x.strip(" -•※*") for x in re.split(
+        r"(?<=다\.)\s+|\s(?=[※•])|\s(?=-\s)|\s(?=[①-⑳])|(?<=니다)\s", flat)]
+    out = {}
+    for key, _, pat in LIVING:
+        hits = []
+        for x in sents:
+            if 4 <= len(x) <= 220 and re.search(pat, x) and not NOISE.search(x) and x not in hits:
+                hits.append(x)
+        hits.sort(key=lambda x: (0 if re.search(r"청년|입주자|입주\s*후|거주", x) else 1))
+        out[key] = hits[:3]
+    return out
+
+
 # ---------------------------------------------------------------- 전체
+VERSION = 2  # 읽는 항목이 늘면 올린다: 이전에 읽은 공고문도 다시 읽는다
+
+
 def parse(text, tables, src, is_youth=True, is_couple=True):
     table, note = income_table(text)
     rk = ranks(text)
@@ -374,8 +405,9 @@ def parse(text, tables, src, is_youth=True, is_couple=True):
     else:
         youth, couple = soco_rules(text, rk)
     meth, basis = methods(text)
-    c = {"table": table, "tableNote": note, "ranks": rk, "youth": youth, "couple": couple,
+    c = {"v": VERSION, "table": table, "tableNote": note, "ranks": rk, "youth": youth, "couple": couple,
          "method": meth, "basis": basis, "units": units_from_tables(tables)}
+    c["living"] = living(text)
     c["single"] = bool(re.search(r"미혼", text))
     c["engaged"] = bool(re.search(r"예비\s*신혼부부", text))
     m = re.search(r"모집\s*공고일[^\n]{0,8}?\(?(\d{4}\.\s*\d{1,2}\.\s*\d{1,2})", text)
