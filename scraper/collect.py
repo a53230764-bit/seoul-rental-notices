@@ -27,18 +27,25 @@ DELAY = 2.0
 EXCLUDE = re.compile(r"고령자|장애인|어린이집|상가|토지|채용|평가위원|당첨자|발표|결과|명단|안내문|계약 안내|기간 연장")
 
 
+def _req(fn, *a, **kw):
+    """연결이 끊기면 잠시 쉬었다가 두 번 더 시도한다."""
+    for n in range(3):
+        time.sleep(DELAY * (1 + 3 * n))
+        try:
+            r = fn(*a, timeout=30, **kw)
+            r.raise_for_status()
+            return r
+        except (requests.ConnectionError, requests.Timeout):
+            if n == 2:
+                raise
+
+
 def get(url, **kw):
-    time.sleep(DELAY)
-    r = S.get(url, timeout=30, **kw)
-    r.raise_for_status()
-    return r
+    return _req(S.get, url, **kw)
 
 
 def post(url, data, **kw):
-    time.sleep(DELAY)
-    r = S.post(url, data=data, timeout=30, **kw)
-    r.raise_for_status()
-    return r
+    return _req(S.post, url, data=data, **kw)
 
 
 def text_of(html):
@@ -594,6 +601,8 @@ def criteria(items, prev_items):
         if old.get(it["id"], {}).get("key") == key and old[it["id"]].get("v") == pdfparse.VERSION:
             it["crit"] = old[it["id"]]
             continue
+        if it["id"] in old:  # 새로 읽기 전까지(또는 실패하면) 예전 내용을 유지한다
+            it["crit"] = old[it["id"]]
         if new >= MAX_NEW_DOCS:
             continue
         new += 1
