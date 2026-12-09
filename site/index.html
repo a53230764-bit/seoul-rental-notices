@@ -186,6 +186,15 @@ header .favbtn{border-color:var(--line);color:var(--ink)}
 header .chipbtn{border-color:var(--line);color:var(--ink)}
 header .chipbtn[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
 header #q,header .mef input,header .mef select{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+/* 바깥 여백은 연한 회색, 가운데 본문만 하얗게. 위쪽 영역은 연한 초록 */
+body{background:light-dark(#eceeed,#070b0a)}
+header,main,footer{max-width:1080px;margin-left:auto;margin-right:auto;box-sizing:border-box}
+main,footer{background:var(--bg)}
+header{background:light-dark(#dcefe4,#14302a);border-bottom:0}
+header .stat,header .me{background:var(--card)}
+header .chipbtn,header .favbtn{background:var(--card)}
+header .chipbtn[aria-pressed=true]{background:var(--g)}
+@media(min-width:1081px){header{border-radius:0}}
 </style>
 </head>
 <body>
