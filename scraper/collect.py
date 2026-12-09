@@ -713,3 +713,35 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def _debug_first():
+    import pdfparse
+    d = json.loads(OUT.read_text("utf-8"))
+    done = set()
+    for it in d["items"]:
+        f = it.get("first") or {}
+        if not f.get("atch") or f["atch"] in done:
+            continue
+        done.add(f["atch"])
+        try:
+            data, _ = soco_pdf(f["atch"])
+            text, tables = pdfparse.read_pdf(data)
+        except Exception as e:
+            print("DBG fail", it["id"], e)
+            continue
+        flat = re.sub(r"\s+", " ", text)
+        print("DBG ====", it["id"], f["title"], f["posted"])
+        for m in list(re.finditer(r"일반\s*공급", flat))[:4]:
+            print("DBG gen:", flat[max(0, m.start() - 80): m.start() + 320])
+        for m in list(re.finditer(r"소득\s*(및\s*자산|기준|요건)", flat))[:3]:
+            print("DBG inc:", flat[max(0, m.start() - 80): m.start() + 240])
+        for t in tables:
+            head = json.dumps(t[:3], ensure_ascii=False)
+            if "공급" in head and ("전용" in head or "주거" in head):
+                print("DBG tbl:", json.dumps(t[:6], ensure_ascii=False)[:900])
+                break
+
+
+if __name__ == "__main__":
+    _debug_first()
