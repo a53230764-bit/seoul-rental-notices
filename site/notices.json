@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T07:15",
+ "updated": "2026-12-12T07:02",
  "sources": {
   "LH": {
    "ok": true,
@@ -11,7 +11,7 @@
   },
   "SH": {
    "ok": true,
-   "count": 6
+   "count": 3
   },
   "청약홈": {
    "ok": true,
@@ -3255,8 +3255,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=f36ecda22f9e48b8a40ec2f9cea96a16&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2021-08-23)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=5671&menuNo=400008"
     }
    ],
    "found": "2026-12-11",
@@ -3435,8 +3439,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=392b8dc490884804bd129887451c9029&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2026-06-16)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=6564&menuNo=400008"
     }
    ],
    "found": "2026-12-11",
@@ -3789,8 +3797,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=72800aa5689e47ecb5602c5c1e63d8cb&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2026-09-08)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=6654&menuNo=400008"
     }
    ],
    "found": "2026-12-11",
@@ -4194,8 +4206,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=f463607a176e46109076b90307f58ed9&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2026-09-22)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=6678&menuNo=400008"
     }
    ],
    "found": "2026-12-11",
@@ -4498,8 +4514,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=51667401b40d4908a4c29e6d0739c36f&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2025-02-17)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=6178&menuNo=400008"
     }
    ],
    "found": "2026-12-11",
@@ -11737,78 +11757,6 @@
    "url": "https://www.i-sh.co.kr/main/lay2/program/S1T294C297/www/brd/m_247/view.do?seq=314144",
    "who": [
     "일반"
-   ],
-   "found": "2026-12-08"
-  },
-  {
-   "id": "sh-314150",
-   "src": "SH",
-   "type": "매입임대",
-   "title": "자립준비청년 2026년 하반기 청년 매입임대주택 우선공급 입주자 모집공고(2026. 11. 30.)",
-   "posted": "2026-11-30",
-   "start": null,
-   "end": null,
-   "steps": [],
-   "place": "서울",
-   "supply": "공고문 참조",
-   "rent": "공고문 참조",
-   "term": "공고문 참조",
-   "elig": [
-    "세부 자격은 공고문 첨부파일 참조"
-   ],
-   "contact": "SH 매입주택공급부 1600-3456",
-   "apply": "SH 인터넷청약 또는 공고문 안내",
-   "url": "https://www.i-sh.co.kr/main/lay2/program/S1T294C297/www/brd/m_247/view.do?seq=314150",
-   "who": [
-    "청년"
-   ],
-   "found": "2026-12-08"
-  },
-  {
-   "id": "sh-313947",
-   "src": "SH",
-   "type": "매입임대",
-   "title": "[청년형] 특화형 매입임대주택(금천구) 입주자 모집 공고(운영기관 : 한지붕 협동조합)",
-   "posted": "2026-11-30",
-   "start": null,
-   "end": null,
-   "steps": [],
-   "place": "서울 금천구",
-   "supply": "공고문 참조",
-   "rent": "공고문 참조",
-   "term": "공고문 참조",
-   "elig": [
-    "세부 자격은 공고문 첨부파일 참조"
-   ],
-   "contact": "SH 매입주택공급부 1600-3456",
-   "apply": "SH 인터넷청약 또는 공고문 안내",
-   "url": "https://www.i-sh.co.kr/main/lay2/program/S1T294C297/www/brd/m_247/view.do?seq=313947",
-   "who": [
-    "청년"
-   ],
-   "found": "2026-12-08"
-  },
-  {
-   "id": "sh-313943",
-   "src": "SH",
-   "type": "매입임대",
-   "title": "[청년형] 특화형 매입임대주택(구로구) 입주자 모집 공고(운영기관 : 사단법인 길가온복지회)",
-   "posted": "2026-11-30",
-   "start": null,
-   "end": null,
-   "steps": [],
-   "place": "서울 구로구",
-   "supply": "공고문 참조",
-   "rent": "공고문 참조",
-   "term": "공고문 참조",
-   "elig": [
-    "세부 자격은 공고문 첨부파일 참조"
-   ],
-   "contact": "SH 매입주택공급부 1600-3456",
-   "apply": "SH 인터넷청약 또는 공고문 안내",
-   "url": "https://www.i-sh.co.kr/main/lay2/program/S1T294C297/www/brd/m_247/view.do?seq=313943",
-   "who": [
-    "청년"
    ],
    "found": "2026-12-08"
   }
