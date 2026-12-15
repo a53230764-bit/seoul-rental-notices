@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T06:59",
+ "updated": "2026-12-15T09:16",
  "sources": {
   "LH": {
    "ok": true,
@@ -9,13 +9,21 @@
    "ok": true,
    "count": 30
   },
+  "엘리스": {
+   "ok": true,
+   "count": 6
+  },
   "SH": {
    "ok": true,
-   "count": 4
+   "count": 5
   },
   "청약홈": {
    "ok": true,
    "count": 0
+  },
+  "힐스테이트 관악 뉴포레": {
+   "ok": true,
+   "count": 3
   }
  },
  "items": [
@@ -9858,6 +9866,400 @@
     127.061485
    ],
    "geoApprox": false
+  },
+  {
+   "id": "elyes-23764",
+   "src": "청년안심주택",
+   "feed": "엘리스",
+   "type": "청년안심(민간)",
+   "title": "남영역 용산 남영역 롯데캐슬 헤리티지 공실세대 모집공고",
+   "posted": "2026-12-11",
+   "start": null,
+   "end": null,
+   "steps": [],
+   "movein": null,
+   "place": "서울 용산구 갈월동 98-6 용산 남영역 롯데캐슬 헤리티지",
+   "supply": "공고문(이미지) 참조",
+   "rent": "공고문(이미지) 참조",
+   "term": "공고문 참조",
+   "elig": [
+    "청년(19~39세 무주택)·신혼부부 대상 청년안심주택",
+    "세부 자격·임대조건은 사업자 공고문 참조"
+   ],
+   "contact": "엘리스센터 02-3272-2997",
+   "apply": "엘리스 홈페이지(www.elyes.co.kr) → 단지정보 → 계약신청",
+   "url": "https://www.elyes.co.kr/post/recruit/detail?i_sNtCode=BHCT&nt_idx=fnJ%2BytrUTlMKGdSaFrZWrw%3D%3D",
+   "who": [
+    "청년",
+    "신혼부부"
+   ],
+   "docs": [],
+   "found": "2026-12-15",
+   "home": {
+    "code": "20000574",
+    "name": "남영역 용산 남영역 롯데캐슬 헤리티지",
+    "url": "https://soco.seoul.go.kr/youth/pgm/home/yohome/view.do?menuNo=400002&homeCode=20000574",
+    "moneyDepositLow": 116000000,
+    "moneyRentalLow": 480000,
+    "plans": [
+     {
+      "label": "남영역 용산 남영역 롯데캐슬 헤리티지_평면도_3",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=f7ac2e54920148c7822a4a6d23b47b51&fileSn=4"
+     }
+    ]
+   }
+  },
+  {
+   "id": "elyes-23763",
+   "src": "청년안심주택",
+   "feed": "엘리스",
+   "type": "청년안심(민간)",
+   "title": "충정로역 어바니엘 위드 더 스타일 충정로 공실세대 모집공고",
+   "posted": "2026-12-11",
+   "start": null,
+   "end": null,
+   "steps": [],
+   "movein": null,
+   "place": "서울특별시 서대문구 경기대로22 (충정로3가) 어바니엘 위드 더 스타일 충정로",
+   "supply": "공고문(이미지) 참조",
+   "rent": "공고문(이미지) 참조",
+   "term": "공고문 참조",
+   "elig": [
+    "청년(19~39세 무주택)·신혼부부 대상 청년안심주택",
+    "세부 자격·임대조건은 사업자 공고문 참조"
+   ],
+   "contact": "엘리스센터 02-3272-2997",
+   "apply": "엘리스 홈페이지(www.elyes.co.kr) → 단지정보 → 계약신청",
+   "url": "https://www.elyes.co.kr/post/recruit/detail?i_sNtCode=BHCT&nt_idx=LxKaVSlLU4vQHpMRWrwD%2BA%3D%3D",
+   "who": [
+    "청년",
+    "신혼부부"
+   ],
+   "docs": [],
+   "found": "2026-12-15",
+   "home": {
+    "code": "20000352",
+    "name": "충정로역 어바니엘 위드 더 스타일 충정로",
+    "url": "https://soco.seoul.go.kr/youth/pgm/home/yohome/view.do?menuNo=400002&homeCode=20000352",
+    "moneyDepositLow": 36400000,
+    "moneyRentalLow": 385000,
+    "plans": [
+     {
+      "label": "충정로역 어바니엘 위드 더 스타일 충정로_평면도_8",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=f0e08a041a944fc0bf2e0908723ca320&fileSn=17"
+     },
+     {
+      "label": "충정로역 어바니엘 위드 더 스타일 충정로_평면도_16",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=f0e08a041a944fc0bf2e0908723ca320&fileSn=27"
+     }
+    ]
+   },
+   "geo": [
+    37.562415,
+    126.961839
+   ],
+   "geoApprox": true
+  },
+  {
+   "id": "elyes-23754",
+   "src": "청년안심주택",
+   "feed": "엘리스",
+   "type": "청년안심(민간)",
+   "title": "남영역 용산 원효 루미니 추가모집공고(접수일 '26.12.15)",
+   "posted": "2026-12-10",
+   "start": "2026-12-15T00:00",
+   "end": "2026-12-15T23:59",
+   "steps": [],
+   "movein": null,
+   "place": "서울 용산구 원효로97길 15 용산 원효 루미니",
+   "supply": "공고문(이미지) 참조",
+   "rent": "공고문(이미지) 참조",
+   "term": "공고문 참조",
+   "elig": [
+    "청년(19~39세 무주택)·신혼부부 대상 청년안심주택",
+    "세부 자격·임대조건은 사업자 공고문 참조"
+   ],
+   "contact": "엘리스센터 02-3272-2997",
+   "apply": "엘리스 홈페이지(www.elyes.co.kr) → 단지정보 → 계약신청",
+   "url": "https://www.elyes.co.kr/post/recruit/detail?i_sNtCode=BHCT&nt_idx=YsfZy9Do8biFc4sSsSBqTA%3D%3D",
+   "who": [
+    "청년",
+    "신혼부부"
+   ],
+   "docs": [
+    {
+     "name": "최초 모집공고 (2022-02-11)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=5643&menuNo=400008"
+    }
+   ],
+   "found": "2026-12-15",
+   "home": {
+    "code": "20000406",
+    "name": "남영역 용산 원효 루미니",
+    "url": "https://soco.seoul.go.kr/youth/pgm/home/yohome/view.do?menuNo=400002&homeCode=20000406",
+    "moneyDepositLow": 65430000,
+    "moneyRentalLow": 283000,
+    "plans": [
+     {
+      "label": "남영역 용산 원효 루미니 야경조감도",
+      "kind": "조감도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=926a7b6e2e8b4a2f9380541b5ecaa41c&fileSn=32"
+     },
+     {
+      "label": "남영역 용산 원효 루미니_평면도_1",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=926a7b6e2e8b4a2f9380541b5ecaa41c&fileSn=1"
+     },
+     {
+      "label": "남영역 용산 원효 루미니_평면도_2",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=926a7b6e2e8b4a2f9380541b5ecaa41c&fileSn=2"
+     },
+     {
+      "label": "남영역 용산 원효 루미니_평면도_3",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=926a7b6e2e8b4a2f9380541b5ecaa41c&fileSn=3"
+     },
+     {
+      "label": "남영역 용산 원효 루미니_평면도_4",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=926a7b6e2e8b4a2f9380541b5ecaa41c&fileSn=4"
+     },
+     {
+      "label": "남영역 용산 원효 루미니_평면도_5",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=926a7b6e2e8b4a2f9380541b5ecaa41c&fileSn=5"
+     },
+     {
+      "label": "남영역 용산 원효 루미니_평면도_6",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=926a7b6e2e8b4a2f9380541b5ecaa41c&fileSn=6"
+     }
+    ]
+   },
+   "first": {
+    "title": "남영역 용산 원효 루미니 최초모집공고",
+    "posted": "2022-02-11",
+    "atch": "5902cf21bf6648b982a79d528a23b69e",
+    "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=5643&menuNo=400008"
+   }
+  },
+  {
+   "id": "elyes-23735",
+   "src": "청년안심주택",
+   "feed": "엘리스",
+   "type": "청년안심(민간)",
+   "title": "충정로역 어바니엘 위드 더 스타일 충정로 공실세대 모집공고",
+   "posted": "2026-12-04",
+   "start": null,
+   "end": null,
+   "steps": [],
+   "movein": null,
+   "place": "서울특별시 서대문구 경기대로22 (충정로3가) 어바니엘 위드 더 스타일 충정로",
+   "supply": "공고문(이미지) 참조",
+   "rent": "공고문(이미지) 참조",
+   "term": "공고문 참조",
+   "elig": [
+    "청년(19~39세 무주택)·신혼부부 대상 청년안심주택",
+    "세부 자격·임대조건은 사업자 공고문 참조"
+   ],
+   "contact": "엘리스센터 02-3272-2997",
+   "apply": "엘리스 홈페이지(www.elyes.co.kr) → 단지정보 → 계약신청",
+   "url": "https://www.elyes.co.kr/post/recruit/detail?i_sNtCode=BHCT&nt_idx=FclwNcEwTApzr0K1IKhdDQ%3D%3D",
+   "who": [
+    "청년",
+    "신혼부부"
+   ],
+   "docs": [],
+   "found": "2026-12-15",
+   "home": {
+    "code": "20000352",
+    "name": "충정로역 어바니엘 위드 더 스타일 충정로",
+    "url": "https://soco.seoul.go.kr/youth/pgm/home/yohome/view.do?menuNo=400002&homeCode=20000352",
+    "moneyDepositLow": 36400000,
+    "moneyRentalLow": 385000,
+    "plans": [
+     {
+      "label": "충정로역 어바니엘 위드 더 스타일 충정로_평면도_8",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=f0e08a041a944fc0bf2e0908723ca320&fileSn=17"
+     },
+     {
+      "label": "충정로역 어바니엘 위드 더 스타일 충정로_평면도_16",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=f0e08a041a944fc0bf2e0908723ca320&fileSn=27"
+     }
+    ]
+   },
+   "geo": [
+    37.562415,
+    126.961839
+   ],
+   "geoApprox": true
+  },
+  {
+   "id": "elyes-23724",
+   "src": "청년안심주택",
+   "feed": "엘리스",
+   "type": "청년안심(민간)",
+   "title": "남영역 용산 원효 루미니 추가모집공고(접수일 '26.12.08)",
+   "posted": "2026-12-03",
+   "start": "2026-12-08T00:00",
+   "end": "2026-12-08T23:59",
+   "steps": [],
+   "movein": null,
+   "place": "서울 용산구 원효로97길 15 용산 원효 루미니",
+   "supply": "공고문(이미지) 참조",
+   "rent": "공고문(이미지) 참조",
+   "term": "공고문 참조",
+   "elig": [
+    "청년(19~39세 무주택)·신혼부부 대상 청년안심주택",
+    "세부 자격·임대조건은 사업자 공고문 참조"
+   ],
+   "contact": "엘리스센터 02-3272-2997",
+   "apply": "엘리스 홈페이지(www.elyes.co.kr) → 단지정보 → 계약신청",
+   "url": "https://www.elyes.co.kr/post/recruit/detail?i_sNtCode=BHCT&nt_idx=fVFsBl5gc21dkElp%2FvRVVw%3D%3D",
+   "who": [
+    "청년",
+    "신혼부부"
+   ],
+   "docs": [
+    {
+     "name": "최초 모집공고 (2022-02-11)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=5643&menuNo=400008"
+    }
+   ],
+   "found": "2026-12-15",
+   "home": {
+    "code": "20000406",
+    "name": "남영역 용산 원효 루미니",
+    "url": "https://soco.seoul.go.kr/youth/pgm/home/yohome/view.do?menuNo=400002&homeCode=20000406",
+    "moneyDepositLow": 65430000,
+    "moneyRentalLow": 283000,
+    "plans": [
+     {
+      "label": "남영역 용산 원효 루미니 야경조감도",
+      "kind": "조감도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=926a7b6e2e8b4a2f9380541b5ecaa41c&fileSn=32"
+     },
+     {
+      "label": "남영역 용산 원효 루미니_평면도_1",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=926a7b6e2e8b4a2f9380541b5ecaa41c&fileSn=1"
+     },
+     {
+      "label": "남영역 용산 원효 루미니_평면도_2",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=926a7b6e2e8b4a2f9380541b5ecaa41c&fileSn=2"
+     },
+     {
+      "label": "남영역 용산 원효 루미니_평면도_3",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=926a7b6e2e8b4a2f9380541b5ecaa41c&fileSn=3"
+     },
+     {
+      "label": "남영역 용산 원효 루미니_평면도_4",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=926a7b6e2e8b4a2f9380541b5ecaa41c&fileSn=4"
+     },
+     {
+      "label": "남영역 용산 원효 루미니_평면도_5",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=926a7b6e2e8b4a2f9380541b5ecaa41c&fileSn=5"
+     },
+     {
+      "label": "남영역 용산 원효 루미니_평면도_6",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=926a7b6e2e8b4a2f9380541b5ecaa41c&fileSn=6"
+     }
+    ]
+   },
+   "first": {
+    "title": "남영역 용산 원효 루미니 최초모집공고",
+    "posted": "2022-02-11",
+    "atch": "5902cf21bf6648b982a79d528a23b69e",
+    "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=5643&menuNo=400008"
+   }
+  },
+  {
+   "id": "elyes-23680",
+   "src": "청년안심주택",
+   "feed": "엘리스",
+   "type": "청년안심(민간)",
+   "title": "충정로역 어바니엘 위드 더 스타일 충정로 공실세대 모집공고",
+   "posted": "2026-11-20",
+   "start": null,
+   "end": null,
+   "steps": [],
+   "movein": null,
+   "place": "서울특별시 서대문구 경기대로22 (충정로3가) 어바니엘 위드 더 스타일 충정로",
+   "supply": "공고문(이미지) 참조",
+   "rent": "공고문(이미지) 참조",
+   "term": "공고문 참조",
+   "elig": [
+    "청년(19~39세 무주택)·신혼부부 대상 청년안심주택",
+    "세부 자격·임대조건은 사업자 공고문 참조"
+   ],
+   "contact": "엘리스센터 02-3272-2997",
+   "apply": "엘리스 홈페이지(www.elyes.co.kr) → 단지정보 → 계약신청",
+   "url": "https://www.elyes.co.kr/post/recruit/detail?i_sNtCode=BHCT&nt_idx=2cnG5zGoH7OyWqtiEX8VWQ%3D%3D",
+   "who": [
+    "청년",
+    "신혼부부"
+   ],
+   "docs": [],
+   "found": "2026-12-15",
+   "home": {
+    "code": "20000352",
+    "name": "충정로역 어바니엘 위드 더 스타일 충정로",
+    "url": "https://soco.seoul.go.kr/youth/pgm/home/yohome/view.do?menuNo=400002&homeCode=20000352",
+    "moneyDepositLow": 36400000,
+    "moneyRentalLow": 385000,
+    "plans": [
+     {
+      "label": "충정로역 어바니엘 위드 더 스타일 충정로_평면도_8",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=f0e08a041a944fc0bf2e0908723ca320&fileSn=17"
+     },
+     {
+      "label": "충정로역 어바니엘 위드 더 스타일 충정로_평면도_16",
+      "kind": "평면도",
+      "src": "https://soco.seoul.go.kr/cohome/cmmn/file/fileDown.do?atchFileId=f0e08a041a944fc0bf2e0908723ca320&fileSn=27"
+     }
+    ]
+   },
+   "geo": [
+    37.562415,
+    126.961839
+   ],
+   "geoApprox": true
+  },
+  {
+   "id": "sh-314905",
+   "src": "SH",
+   "type": "매입임대",
+   "title": "[청년형] 특화형 매입임대주택 입주자 모집 공고(운영기관 : 백암복지재단)",
+   "posted": "2026-12-15",
+   "start": null,
+   "end": null,
+   "steps": [],
+   "place": "서울",
+   "supply": "공고문 참조",
+   "rent": "공고문 참조",
+   "term": "공고문 참조",
+   "elig": [
+    "세부 자격은 공고문 첨부파일 참조"
+   ],
+   "contact": "SH 매입주택공급부 1600-3456",
+   "apply": "SH 인터넷청약 또는 공고문 안내",
+   "url": "https://www.i-sh.co.kr/main/lay2/program/S1T294C297/www/brd/m_247/view.do?seq=314905",
+   "who": [
+    "청년"
+   ],
+   "found": "2026-12-15"
   },
   {
    "id": "sh-314821",
