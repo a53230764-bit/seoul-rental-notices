@@ -391,6 +391,61 @@ def find_first(need):
         print(f"  최초 모집공고 {it['id']} → {it['first']['title']} ({it['first']['posted']})")
 
 
+# ---------------------------------------------------------------- 엘리스(롯데건설)
+ELYES = "https://www.elyes.co.kr"
+
+
+def elyes_range(title, year_hint):
+    """제목의 접수 일정을 읽는다: '접수기간: 12/11~12/13', '접수일 '26.12.15', '접수일시: '26. 12.18(금) 10시~15시'."""
+    i = title.find("접수")
+    if i < 0:
+        return None, None
+    seg = title[i:]
+    seg = re.sub(r"(\d{1,2})\s*/\s*(\d{1,2})", r"\1.\2.", seg)
+    seg = re.sub(r"(\d{1,2})\s*시", r"\1:00", seg)
+    return parse_range(seg, year_hint)
+
+
+def elyes():
+    """롯데건설 임대 사이트 '엘리스' 모집공고 게시판.
+
+    민간 청년안심주택의 공실·재임대·추가모집 공고는 서울시 청년안심주택 게시판에 올라오지 않고
+    사업자 사이트에만 올라오는 경우가 있다. 청년안심주택 '단지별 정보'에 있는 단지의 공고만 가져온다.
+    """
+    j = post(f"{SOCO}/youth/pgm/home/yohome/yoHomeListJson.json",
+             {"pageNum": "1", "rowCount": "300", "searchPresale": "", "searchTheme": "", "searchMovinHoman": "",
+              "searchHouseType": "", "searchHouseForm": "", "searchAdresGu": "", "searchSil": "", "searchWrd": ""}).json()
+    homes = [(re.sub(r"\s", "", (h.get("homeName") or "") + (h.get("adresDetail") or "")), h)
+             for h in j.get("resultList", []) if h.get("homeName")]
+    items = []
+    for page in (1, 2, 3):
+        res = post(f"{ELYES}/post/data/recruit/list", {"i_iNowPageNo": str(page), "i_iPageSize": "10"}).json()
+        for x in res.get("recruitList") or []:
+            title = BeautifulSoup(x.get("nt_title") or "", "html.parser").get_text().strip()
+            m = re.match(r"\[([^\]]+)\]\s*(.*)", title)
+            if not m or EXCLUDE.search(title) or "현황" in title:
+                continue
+            name, rest = m.groups()
+            keys = [re.sub(r"\s", "", k) for k in name.split() if k.strip()]
+            hit = next((h for k, h in homes if all(t in k for t in keys)), None)
+            if not hit:  # 청년안심주택이 아닌 단지(일반 민간임대·지방 단지 등)
+                continue
+            posted = (x.get("row_input_date") or "").replace(".", "-") or None
+            start, end = elyes_range(title, int((posted or str(TODAY))[:4]))
+            it = {"id": f"elyes-{x.get('nt_idx2')}", "src": "청년안심주택", "feed": "엘리스", "type": "청년안심(민간)",
+                  "title": f"{hit['homeName']} {re.sub(r'[(（]\s*공고일[^)）]*[)）]|-*>.*$', '', rest)}".strip(), "posted": posted,
+                  "start": start, "end": end, "steps": [], "movein": None,
+                  "place": hit.get("adres") or "서울",
+                  "supply": "공고문(이미지) 참조", "rent": "공고문(이미지) 참조", "term": "공고문 참조",
+                  "elig": ["청년(19~39세 무주택)·신혼부부 대상 청년안심주택", "세부 자격·임대조건은 사업자 공고문 참조"],
+                  "contact": "엘리스센터 02-3272-2997",
+                  "apply": "엘리스 홈페이지(www.elyes.co.kr) → 단지정보 → 계약신청",
+                  "url": f"{ELYES}/post/recruit/detail?i_sNtCode=BHCT&nt_idx={requests.utils.quote(x.get('nt_idx') or '', safe='')}",
+                  "who": ["청년", "신혼부부"], "docs": []}
+            items.append(it)
+    return items
+
+
 # ---------------------------------------------------------------- SH
 SH = "https://www.i-sh.co.kr/main/lay2/program/S1T294C297/www/brd/m_247"
 
@@ -709,13 +764,13 @@ def main():
             prev = {}
     prev_items = prev.get("items", [])
     items, status = [], {}
-    for name, fn in (("LH", lh), ("청년안심주택", soco), ("SH", sh), ("청약홈", applyhome)):
+    for name, fn in (("LH", lh), ("청년안심주택", soco), ("엘리스", elyes), ("SH", sh), ("청약홈", applyhome)):
         try:
             got = fn()
             status[name] = {"ok": True, "count": len(got)}
             print(f"{name}: {len(got)}건")
         except Exception as e:
-            got = [i for i in prev_items if i.get("src") == name]
+            got = [i for i in prev_items if i.get("feed", i.get("src")) == name]
             status[name] = {"ok": False, "error": str(e)[:200], "kept": len(got)}
             print(f"{name}: 실패, 이전 데이터 {len(got)}건 유지 ({e})", file=sys.stderr)
         items += got

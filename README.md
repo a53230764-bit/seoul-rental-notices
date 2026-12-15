@@ -4,6 +4,7 @@
 매일 오전 6시(한국 시간)에 모아 GitHub Pages 사이트로 보여줍니다.
 
 - `scraper/collect.py`: LH청약플러스, SH, 청년안심주택, 청약홈의 공개 공고 목록·상세를 읽어 `site/notices.json` 저장.
+  민간 청년안심주택 중 공실·재임대 공고를 사업자 사이트에만 올리는 곳(롯데건설 엘리스)도 함께 읽습니다.
   요청 사이 2초씩 쉬고, 한 기관이 실패하면 그 기관은 이전 데이터를 유지합니다.
 - `site/index.html`: 휴대폰용 공고판. 검색엔진 노출 차단(noindex) 설정.
 - `.github/workflows/update.yml`: 매일 자동 실행 + 사이트 배포. Actions 탭에서 "Run workflow"로 바로 실행할 수도 있습니다.
