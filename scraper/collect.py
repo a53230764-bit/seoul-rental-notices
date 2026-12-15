@@ -511,6 +511,65 @@ def applyhome():
     return items
 
 
+# ---------------------------------------------------------------- 힐스테이트 관악 뉴포레 예비임차인 모집
+NF = "https://www.hillstatenewfore.co.kr"
+
+
+def newfore():
+    items = []
+    soup = BeautifulSoup(get(f"{NF}/sub/sub05_01.php").text, "html.parser")
+    for tr in soup.select("table tr"):
+        a = tr.select_one("td.subject a")
+        td = [c.get_text(" ", strip=True) for c in tr.select("td")]
+        if not a or len(td) < 4:
+            continue
+        title = a.get_text(" ", strip=True)
+        if not re.search(r"모집", title) or re.search(r"당첨|발표|결과|명단", title):
+            continue
+        m = re.search(r"idx=(\d+)", a.get("href", ""))
+        if not m:
+            continue
+        posted = td[3][:10]
+        url = f"{NF}/sub/sub05_01.php?boardid=notice&mode=view&idx={m.group(1)}"
+        it = {"id": f"nf-{m.group(1)}", "src": "힐스테이트 관악 뉴포레", "type": "공공지원 민간임대",
+              "title": f"[힐스테이트 관악 뉴포레] {title}", "posted": posted, "start": None, "end": None,
+              "steps": [], "place": "서울특별시 관악구 조원로 25", "supply": "공고문 참조", "rent": "공고문 참조",
+              "term": "공고문 참조",
+              "elig": ["서울리츠 4호 공공지원민간임대 예비임차인 모집 (공실이 생기면 순서대로 입주)",
+                       "세부 자격은 공고문 첨부파일 참조"],
+              "contact": "02-853-6004", "apply": "임대공급 홈페이지 공지사항의 접수 링크", "url": url}
+        try:
+            v = BeautifulSoup(get(url).text, "html.parser")
+            body = v.select_one(".board-view-cnt")
+            text = body.get_text(" ", strip=True) if body else ""
+            p = re.search(r"(?:청약|접수)기간[^0-9]{0,10}(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일\s*(?:\([^)]*\))?\s*(\d{1,2}:\d{2})?\s*~\s*(?:(\d{4})년\s*)?(\d{1,2})월\s*(\d{1,2})일\s*(?:\([^)]*\))?\s*(\d{1,2}:\d{2})?", text)
+            if p:
+                y1 = int(p.group(1))
+                y2 = int(p.group(5) or y1)
+                it["start"] = f"{y1}-{int(p.group(2)):02d}-{int(p.group(3)):02d}T{(p.group(4) or '00:00').zfill(5)}"
+                it["end"] = f"{y2}-{int(p.group(6)):02d}-{int(p.group(7)):02d}T{(p.group(8) or '23:59').zfill(5)}"
+            s = re.search(r"공급개요\s*[:：]\s*([^0-9]*\d+\s*[인세대호]+[^.]{0,80}?)(?=\s*\d\.\s|$)", text)
+            if s:
+                it["supply"] = re.sub(r"\s+", " ", s.group(1)).strip()
+            docs = []
+            for f in v.select(".fileLayer a[href^='javascript:download']"):
+                q = re.findall(r"'([^']*)'", f.get("href", ""))
+                if len(q) >= 3:
+                    docs.append({"name": f.get("title") or "공고문",
+                                 "url": f"{NF}/module/board/download.php?boardid={q[0]}&b_idx={q[1]}&idx={q[2]}"})
+            if docs:
+                it["docs"] = docs
+            names = " ".join(d["name"] for d in docs)
+            it["who"] = who_from(title + " " + names + " " + text[:600], "공공지원")
+            if "일반" in text and "일반" not in it["who"]:
+                it["who"].append("일반")
+        except Exception as e:
+            print(f"뉴포레 상세 건너뜀: {e}", file=sys.stderr)
+            it["who"] = ["일반"]
+        items.append(it)
+    return items
+
+
 # ---------------------------------------------------------------- 지도 좌표 (OpenStreetMap Nominatim, 주소당 한 번만 조회)
 GEO = OUT.parent / "geo.json"
 
@@ -764,7 +823,8 @@ def main():
             prev = {}
     prev_items = prev.get("items", [])
     items, status = [], {}
-    for name, fn in (("LH", lh), ("청년안심주택", soco), ("엘리스", elyes), ("SH", sh), ("청약홈", applyhome)):
+    for name, fn in (("LH", lh), ("청년안심주택", soco), ("엘리스", elyes), ("SH", sh), ("청약홈", applyhome),
+                     ("힐스테이트 관악 뉴포레", newfore)):
         try:
             got = fn()
             status[name] = {"ok": True, "count": len(got)}

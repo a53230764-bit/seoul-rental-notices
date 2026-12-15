@@ -288,7 +288,7 @@ function judge(it){
   const out={A:{st:'no',who:[],why:[],rows:[]},B:{st:'no',why:[],rows:[]},area:'no',IA,IB};
   if(!c){
     out.A.st=it.who.includes('청년')?'check':'no';out.B.st=it.who.includes('신혼부부')?'check':'no';
-    const w=it.src==='SH'||it.src==='청약홈'?'이 기관 공고문은 아직 자동으로 읽지 못해요':'공고문 파일을 읽지 못했어요';
+    const w=['SH','청약홈','힐스테이트 관악 뉴포레'].includes(it.src)?'이 기관 공고문은 아직 자동으로 읽지 못해요':'공고문 파일을 읽지 못했어요';
     out.A.why.push(w);out.B.why.push(w);out.area='check';return out}
   const units=c.units||[];
   units.forEach(u=>{out.area=better(out.area,areaOf(u))});
