@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T07:10",
+ "updated": "2026-12-17T06:34",
  "sources": {
   "LH": {
    "ok": true,
@@ -66,7 +66,7 @@
    "contact": "LH 콜센터 1600-1004",
    "apply": "LH청약플러스 (인터넷·모바일)",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021160&ccrCnntSysDsCd=03&uppAisTpCd=13&aisTpCd=26&mi=1026",
-   "state": "접수중",
+   "state": "접수마감",
    "who": [
     "청년"
    ],
@@ -498,7 +498,7 @@
    "contact": "LH 콜센터 1600-1004",
    "apply": "LH청약플러스 (인터넷·모바일)",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021163&ccrCnntSysDsCd=03&uppAisTpCd=13&aisTpCd=26&mi=1026",
-   "state": "접수중",
+   "state": "접수마감",
    "who": [
     "청년"
    ],
@@ -835,7 +835,7 @@
    "contact": "LH 콜센터 1600-1004",
    "apply": "LH청약플러스 (인터넷·모바일)",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021156&ccrCnntSysDsCd=03&uppAisTpCd=13&aisTpCd=26&mi=1026",
-   "state": "접수중",
+   "state": "접수마감",
    "who": [
     "신혼부부"
    ],
@@ -1262,7 +1262,7 @@
    "contact": "LH 콜센터 1600-1004",
    "apply": "LH청약플러스 (인터넷·모바일)",
    "url": "https://apply.lh.or.kr/lhapply/apply/wt/wrtanc/selectWrtancInfo.do?panId=2015122300021157&ccrCnntSysDsCd=03&uppAisTpCd=13&aisTpCd=26&mi=1026",
-   "state": "접수중",
+   "state": "접수마감",
    "who": [
     "신혼부부"
    ],
