@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T06:34",
+ "updated": "2026-12-19T06:30",
  "sources": {
   "LH": {
    "ok": true,
@@ -15,7 +15,7 @@
   },
   "SH": {
    "ok": true,
-   "count": 4
+   "count": 3
   },
   "청약홈": {
    "ok": true,
@@ -2172,8 +2172,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=11ae1832f83c456793c88294c709560f&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2024-03-22)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=6033&menuNo=400008"
     }
    ],
    "found": "2026-12-18",
@@ -2573,8 +2577,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=3448376990f043c2817bcaaeb60f23d9&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2024-12-23)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=6150&menuNo=400008"
     }
    ],
    "found": "2026-12-18",
@@ -2814,8 +2822,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=2b940c0545a642ba9f03818f89b3793f&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2024-02-07)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=6018&menuNo=400008"
     }
    ],
    "found": "2026-12-18",
@@ -3263,8 +3275,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=c1750e1579fb4c369e33587c46b9a4d4&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2023-11-17)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=5986&menuNo=400008"
     }
    ],
    "found": "2026-12-18",
@@ -3569,8 +3585,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=c6b76d9b317e4ad6bac76092f78232ad&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2026-08-04)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=6625&menuNo=400008"
     }
    ],
    "found": "2026-12-18",
@@ -3895,8 +3915,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=6511431975e04adf889dacfe88882d63&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2026-08-18)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=6641&menuNo=400008"
     }
    ],
    "found": "2026-12-18",
@@ -4169,8 +4193,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=9e2d54581c8843cbb52a81741ff57853&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2021-09-03)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=5672&menuNo=400008"
     }
    ],
    "found": "2026-12-18",
@@ -4341,8 +4369,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=066d061738f749e58dc5dc34ceaf24de&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2025-10-28)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=6349&menuNo=400008"
     }
    ],
    "found": "2026-12-18",
@@ -4640,8 +4672,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=27b89bf9f2284f418012eedf07de97bd&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2025-06-12)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=6246&menuNo=400008"
     }
    ],
    "found": "2026-12-18",
@@ -4900,8 +4936,12 @@
    ],
    "docs": [
     {
-     "name": "공고문 (PDF)",
+     "name": "공고문 첨부파일",
      "url": "https://soco.seoul.go.kr/coHouse/cmmn/file/fileDown.do?atchFileId=ef790035b2354ef6a9fb034151094c4e&fileSn=1"
+    },
+    {
+     "name": "최초 모집공고 (2024-04-03)",
+     "url": "https://soco.seoul.go.kr/youth/bbs/BMSR00015/view.do?boardId=6038&menuNo=400008"
     }
    ],
    "found": "2026-12-18",
@@ -11579,30 +11619,6 @@
     "청년"
    ],
    "found": "2026-12-15"
-  },
-  {
-   "id": "sh-314237",
-   "src": "SH",
-   "type": "기타 공공임대",
-   "title": "마곡 이음스테이(도전숙) 입주자 모집 공고",
-   "posted": "2026-12-07",
-   "start": null,
-   "end": null,
-   "steps": [],
-   "place": "서울",
-   "supply": "공고문 참조",
-   "rent": "공고문 참조",
-   "term": "공고문 참조",
-   "elig": [
-    "세부 자격은 공고문 첨부파일 참조"
-   ],
-   "contact": "SH 공공주택공급부 1600-3456",
-   "apply": "SH 인터넷청약 또는 공고문 안내",
-   "url": "https://www.i-sh.co.kr/main/lay2/program/S1T294C297/www/brd/m_247/view.do?seq=314237",
-   "who": [
-    "일반"
-   ],
-   "found": "2026-12-08"
   }
  ]
 }
